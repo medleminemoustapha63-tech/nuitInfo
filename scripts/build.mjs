@@ -3,7 +3,25 @@
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 
 const src = readFileSync(new URL("../src/index.js", import.meta.url), "utf8");
-const body = src
+
+// Allègement du fichier publié (src/index.js reste lisible) :
+// retire les commentaires sur des lignes entières et l'indentation, inutiles au navigateur.
+// L'indentation à l'intérieur des gabarits SVG/CSS ne change pas le rendu.
+function compact(code) {
+  const out = [];
+  let inBlock = false, keep = false;
+  for (const line of code.split("\n")) {
+    const t = line.trim();
+    if (keep) { out.push(t); if (t.includes("*/")) keep = false; continue; } // en-tête de licence conservé
+    if (inBlock) { if (t.includes("*/")) inBlock = false; continue; }
+    if (t.startsWith("/*!")) { out.push(t); keep = !t.includes("*/"); continue; }
+    if (t.startsWith("/*")) { if (!t.includes("*/")) inBlock = true; continue; }
+    if (t.startsWith("//") || t === "") continue;
+    out.push(t);
+  }
+  return out.join("\n");
+}
+const body = compact(src)
   .replace(/^export default .*$/m, "")
   .replace(/^export (class|function|const) /gm, "$1 ");
 
@@ -27,4 +45,4 @@ mkdirSync(new URL("../dist/", import.meta.url), { recursive: true });
 writeFileSync(new URL("../dist/litha-coffee-loader.umd.js", import.meta.url), umd);
 // même contenu en .cjs pour require() (le paquet est "type": "module")
 writeFileSync(new URL("../dist/litha-coffee-loader.cjs", import.meta.url), umd);
-console.log("dist/litha-coffee-loader.umd.js + .cjs générés (" + (Buffer.byteLength(umd) / 1024).toFixed(1) + " Ko)");
+console.log("dist/litha-coffee-loader.umd.js + .cjs générés (" + (Buffer.byteLength(umd) / 1024).toFixed(1) + " Ko, source " + (Buffer.byteLength(src) / 1024).toFixed(1) + " Ko)");

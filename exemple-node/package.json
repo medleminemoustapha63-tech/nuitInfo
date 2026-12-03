@@ -1,0 +1,19 @@
+{
+  "name": "litha-cafe-node",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Application Node.js (Express) qui utilise le composant npm @hamewi/litha-coffee-loader pendant de vrais chargements.",
+  "type": "module",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "dependencies": {
+    "@hamewi/litha-coffee-loader": "^1.1.0",
+    "express": "^4.21.2"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

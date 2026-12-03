@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Litha Café – application Node.js</title>
+<style>
+:root{--kraft:#e6d8c1;--paper:#f7f0e4;--roast:#3a2216;--crema:#c98b4f;--leaf:#46653a;--ink:#2a1910;--line:rgba(42,25,16,.2);--danger:#a3322b;
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;--sans:"Avenir Next",Avenir,"Segoe UI",system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--kraft);color:var(--ink);font:16px/1.55 var(--sans)}
+:focus-visible{outline:3px solid var(--leaf);outline-offset:3px;border-radius:6px}
+.wrap{max-width:1040px;margin:0 auto;padding:0 clamp(16px,4vw,40px)}
+header{background:var(--roast);color:var(--paper)}
+header .wrap{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding-block:16px}
+.brand{font:700 20px/1.1 var(--serif)}
+.brand small{display:block;font:500 12px var(--sans);opacity:.75;margin-top:3px}
+.badge{font-size:13px;font-weight:600;padding:4px 12px;border-radius:999px;background:var(--leaf);color:#eef3e4}
+main{padding:clamp(24px,5vw,48px) 0 56px}
+h1{font:600 clamp(30px,4.4vw,44px)/1.08 var(--serif);margin:0 0 10px;max-width:22ch}
+.lead{font-size:18px;max-width:62ch;margin:0 0 26px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:22px;align-items:start}
+@media (max-width:820px){.grid{grid-template-columns:1fr}}
+.panel{background:var(--paper);border-radius:20px;padding:22px}
+h2{font:600 22px/1.2 var(--serif);margin:0 0 12px}
+label{display:block;font-weight:600;margin:12px 0 6px}
+select{width:100%;min-height:46px;border:2px solid var(--line);border-radius:10px;padding:0 10px;font:16px var(--sans);background:#fff;color:var(--ink)}
+.actions{display:grid;gap:10px;margin-top:18px}
+.btn{min-height:50px;padding:0 18px;border:0;border-radius:14px;background:var(--roast);color:var(--paper);font:600 16px var(--sans);text-align:left;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.btn small{font-weight:400;opacity:.75;font-size:13px}
+.btn:hover{background:#4c2d1d}
+.btn.err{background:transparent;color:var(--danger);box-shadow:inset 0 0 0 2px var(--danger)}
+.btn:disabled{opacity:.55;cursor:wait}
+.result{min-height:260px}
+.empty{opacity:.75}
+.list{list-style:none;margin:0;padding:0}
+.list li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.list b{font-weight:600}
+.list span{grid-column:1;font-size:14px;opacity:.75}
+.list em{grid-row:1/span 2;grid-column:2;font-style:normal;font-size:13px;font-weight:600;align-self:center;padding:2px 10px;border-radius:999px;background:var(--kraft)}
+.msg{padding:14px;border-radius:12px;background:#f3dcd8;color:#5a1d17;font-weight:600}
+.ok{color:var(--leaf);font-weight:600}
+pre{background:var(--roast);color:#f1e3cf;border-radius:14px;padding:16px;overflow-x:auto;font:14px/1.6 ui-monospace,Consolas,monospace;margin:0}
+.code{margin-top:22px}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="brand">Litha Café<small>Application Node.js · Express</small></div>
+    <span class="badge">Composant npm : @hamewi/litha-coffee-loader</span>
+  </div>
+</header>
+
+<main class="wrap">
+  <h1>Une vraie application, de vrais chargements</h1>
+  <p class="lead">Cette page est servie par un serveur Node.js. Chaque bouton appelle l'API du serveur, qui répond lentement ; pendant ce temps, la machine à café du paquet npm s'affiche et se remplit.</p>
+
+  <div class="grid">
+    <section class="panel" aria-labelledby="reglages-t">
+      <h2 id="reglages-t">Votre machine</h2>
+      <label for="machine">Machine</label>
+      <select id="machine"></select>
+      <label for="drink">Boisson</label>
+      <select id="drink">
+        <option value="espresso">Espresso</option>
+        <option value="lungo">Café long</option>
+        <option value="cappuccino" selected>Cappuccino</option>
+        <option value="latte">Latte</option>
+      </select>
+      <div class="actions">
+        <button class="btn" type="button" id="catalogue">Charger le catalogue <small>progression réelle</small></button>
+        <button class="btn" type="button" id="rapport">Générer le rapport <small>durée inconnue</small></button>
+        <button class="btn err" type="button" id="erreur">Tester une erreur serveur <small>réponse 500</small></button>
+      </div>
+    </section>
+
+    <section class="panel result" aria-labelledby="resultat-t" aria-live="polite">
+      <h2 id="resultat-t">Résultat</h2>
+      <div id="out"><p class="empty">Choisissez une action : les données arrivent ici quand le café est prêt.</p></div>
+    </section>
+  </div>
+
+  <div class="code">
+    <h2>Le code de cette page</h2>
+<pre><code>// le paquet est installé avec : npm install @hamewi/litha-coffee-loader
+const loader = new LithaCoffeeLoader({ machine, drink, autoClose: 800 });
+const res = await loader.fetch("/api/produits");   // le verre suit les octets reçus
+const { produits } = await res.json();</code></pre>
+  </div>
+</main>
+
+<!-- servi par Express depuis node_modules/@hamewi/litha-coffee-loader -->
+<script src="/vendor/litha/litha-coffee-loader.umd.js"></script>
+<script>
+{
+  const $ = (s) => document.querySelector(s);
+  const out = $("#out");
+  const NAMES = {
+    classique: "Classique", vintage: "Vintage (levier)", barista: "Barista (bar)", compacte: "Compacte (capsules)",
+    automatique: "Automatique (broyeur)", filtre: "Cafetière filtre", dosettes: "Dosettes", distributeur: "Distributeur de bureau",
+    percolateur: "Percolateur", moka: "Italienne (moka)", piston: "Piston", pourover: "Filtre à la main", siphon: "Siphon", coldbrew: "Cold brew",
+  };
+  $("#machine").innerHTML = LithaCoffeeLoader.machines.map((m) => `<option value="${m}">${NAMES[m] || m}</option>`).join("");
+  const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const options = () => ({ machine: $("#machine").value, drink: $("#drink").value, autoClose: 800 });
+  const buttons = [...document.querySelectorAll(".btn")];
+  const busy = (on) => buttons.forEach((b) => (b.disabled = on));
+
+  // 1. Progression réelle : le serveur envoie la taille de la réponse, le verre suit les octets reçus
+  $("#catalogue").addEventListener("click", async () => {
+    busy(true);
+    try {
+      const res = await new LithaCoffeeLoader({ ...options(), title: "Chargement du catalogue" }).fetch("/api/produits?delai=5000");
+      if (!res.ok) throw new Error("Le serveur a répondu " + res.status);
+      const { produits } = await res.json();
+      out.innerHTML = `<p class="ok">${produits.length} produits chargés.</p><ul class="list">` +
+        produits.map((p) => `<li><b>${esc(p.nom)}</b><span>${esc(p.detail)}</span><em>${esc(p.famille)}</em></li>`).join("") + `</ul>`;
+    } catch (e) {
+      out.innerHTML = `<p class="msg">${esc(e.message)}</p>`;
+    } finally { busy(false); }
+  });
+
+  // 2. Durée inconnue : on suit une promesse, la jauge avance seule puis se termine à la réponse
+  $("#rapport").addEventListener("click", async () => {
+    busy(true);
+    try {
+      const work = fetch("/api/rapport?delai=3500").then((r) => r.json());
+      const data = await new LithaCoffeeLoader({ ...options(), title: "Préparation du rapport" }).track(work, 3500);
+      out.innerHTML = `<p class="ok">${esc(data.titre)} : ${data.produits} produits, prêt en ${(data.duree / 1000).toFixed(1)} s.</p><ul class="list">` +
+        Object.entries(data.parFamille).map(([f, n]) => `<li><b>${esc(f)}</b><span>${n} produit${n > 1 ? "s" : ""}</span><em>${n}</em></li>`).join("") + `</ul>`;
+    } catch (e) {
+      out.innerHTML = `<p class="msg">${esc(e.message)}</p>`;
+    } finally { busy(false); }
+  });
+
+  // 3. Erreur : la fenêtre affiche l'échec et reste fermable ; la page explique quoi faire
+  $("#erreur").addEventListener("click", async () => {
+    busy(true);
+    try {
+      const res = await new LithaCoffeeLoader({ ...options(), title: "Appel du serveur" }).fetch("/api/erreur");
+      const data = await res.json();
+      out.innerHTML = `<p class="msg">Erreur ${res.status} : ${esc(data.erreur)} Fermez la fenêtre et réessayez.</p>`;
+    } catch (e) {
+      out.innerHTML = `<p class="msg">${esc(e.message)}</p>`;
+    } finally { busy(false); }
+  });
+}
+</script>
+</body>
+</html>

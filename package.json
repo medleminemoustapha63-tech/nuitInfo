@@ -1,10 +1,10 @@
 {
   "name": "@hamewi/litha-coffee-loader",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "publishConfig": {
     "access": "public"
   },
-  "description": "Un loader en forme de machine à café Litha Espresso : une popup où le café coule pendant le chargement. Zéro dépendance.",
+  "description": "Un loader en forme de machine à café Litha Espresso : une popup où le café coule pendant le chargement. Zéro dépendance, 14 machines, intégrations React et Vue.",
   "homepage": "https://medleminemoustapha63-tech.github.io/nuitInfo/",
   "repository": {
     "type": "git",
@@ -23,19 +23,31 @@
       "types": "./index.d.ts",
       "import": "./src/index.js",
       "require": "./dist/litha-coffee-loader.cjs"
-    }
+    },
+    "./react": {
+      "types": "./react/index.d.ts",
+      "import": "./react/index.js"
+    },
+    "./vue": {
+      "types": "./vue/index.d.ts",
+      "import": "./vue/index.js"
+    },
+    "./package.json": "./package.json"
   },
   "files": [
     "src",
     "dist",
+    "react",
+    "vue",
     "index.d.ts",
     "README.md",
-    "LICENSE"
+    "LICENSE",
+    "CHANGELOG.md"
   ],
   "sideEffects": false,
   "scripts": {
     "build": "node scripts/build.mjs",
-    "test": "npm run build && node --test tests/node.test.mjs tests/browser.test.mjs",
+    "test": "npm run build && node --test tests/node.test.mjs tests/browser.test.mjs tests/frameworks.test.mjs",
     "prepublishOnly": "npm run build && npm test",
     "demo": "npx --yes serve ."
   },
@@ -51,10 +63,26 @@
     "nuit-de-l-info",
     "litha",
     "sound",
-    "accessibility"
+    "accessibility",
+    "react",
+    "vue"
   ],
   "license": "MIT",
   "devDependencies": {
-    "playwright": "^1.49.0"
+    "playwright": "^1.49.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "peerDependencies": {
+    "react": ">=17",
+    "vue": ">=3"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    },
+    "vue": {
+      "optional": true
+    }
   }
 }

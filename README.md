@@ -13,7 +13,7 @@ Défi Litha Espresso Chartres, Nuit de l'Info 2026.
 
 ## Points forts
 
-- **Zéro dépendance**, un seul fichier, quelques Ko.
+- **Zéro dépendance** : un seul fichier de 54 Ko (15 Ko compressé), allégé à la publication.
 - **Performant** : le verre, la jauge et la fenêtre sont animés avec `transform` et `opacity` (GPU) ; seuls de petits détails (filet de café, voyant) animent `stroke-dashoffset` et `fill`. Une seule feuille de style injectée, et toute animation s'arrête quand la fenêtre est fermée.
 - **14 machines à café** au choix, toutes avec les mêmes animations :
   - *espresso* : `classique`, `vintage` (levier), `barista` (machine de bar), `compacte` (capsules), `automatique` (avec broyeur) ;
@@ -30,10 +30,10 @@ Défi Litha Espresso Chartres, Nuit de l'Info 2026.
 - **Écran-terminal** : pendant l'extraction, l'écran de la machine affiche des commandes de développeur (`$ npm run brew`, `$ git pull --beans`…).
 - **Easter egg du sucre** : cliquez sur la machine (ou touche **S**) pour faire tomber un sucre dans le verre. Le barista commente à chaque sucre.
 - **Ambiance sonore facultative**, **désactivée par défaut** : bruit d'extraction et « ding » final, synthétisés en Web Audio (aucun fichier audio). Bouton 🔇/🔊 dans la fenêtre.
-- **Testé automatiquement** : tests Node (SSR, build) et tests dans un vrai navigateur (Playwright).
+- **Testé automatiquement** : 17 tests, sous Node.js et dans un vrai navigateur (Playwright), y compris avec la vraie bibliothèque React.
 - **Accessible** : `role="dialog"`, `role="progressbar"`, annonces `aria-live`, focus gardé dans la fenêtre, Échap pour fermer, respect de `prefers-reduced-motion`.
 - **Personnalisable** : couleurs, textes, langue (fr / en), fermeture automatique.
-- Fonctionne avec **JavaScript pur, React, Angular, Vue**, et en **Web Component**.
+- Fonctionne avec **JavaScript pur**, en **Web Component**, avec des **intégrations officielles React et Vue** (`/react`, `/vue`) et un exemple Angular.
 
 ## Installation
 
@@ -103,38 +103,61 @@ defineElement(); // enregistre <litha-coffee-loader>
 
 Changez l'attribut `progress` pour faire monter le café. Événements : `litha-done`, `litha-error`, `litha-close`, `litha-sugar`.
 
-### React
+### React (intégration officielle)
+
+Le paquet fournit `@hamewi/litha-coffee-loader/react`, pour React 17, 18 et 19.
+
+**Le hook `useLithaLoader`** : un loader prêt à l'emploi, détruit automatiquement quand le composant disparaît.
 
 ```jsx
-import { useEffect } from "react";
-import LithaLoader from "@hamewi/litha-coffee-loader";
+import { useState } from "react";
+import { useLithaLoader } from "@hamewi/litha-coffee-loader/react";
 
-export default function ProduitsPage() {
-  useEffect(() => {
-    const loader = new LithaLoader({ drink: "latte", autoClose: 800 });
-    loader.fetch("/api/produits").then((r) => r.json()).then(setProduits);
-    return () => loader.destroy();
-  }, []);
-  // ...
+export default function Produits() {
+  const coffee = useLithaLoader({ machine: "vintage", drink: "latte", autoClose: 800 });
+  const [produits, setProduits] = useState([]);
+
+  async function charger() {
+    const res = await coffee.fetch("/api/produits"); // le verre suit le vrai chargement
+    setProduits(await res.json());
+  }
+
+  return <button onClick={charger}>Charger les produits</button>;
 }
 ```
 
-### Vue 3
+**Le composant `<CoffeeLoader>`** : la fenêtre suit les props, à la manière de React.
+
+```jsx
+import { CoffeeLoader } from "@hamewi/litha-coffee-loader/react";
+
+<CoffeeLoader open={envoiEnCours} progress={pourcentage} machine="moka" onDone={() => setEnvoiEnCours(false)} />
+```
+
+Sans `progress`, le composant passe en durée inconnue.
+
+### Vue 3 (intégration officielle)
+
+Le paquet fournit `@hamewi/litha-coffee-loader/vue`, un composable pour la Composition API.
 
 ```vue
 <script setup>
-import { onMounted, onBeforeUnmount, ref } from "vue";
-import LithaLoader from "@hamewi/litha-coffee-loader";
+import { ref } from "vue";
+import { useLithaLoader } from "@hamewi/litha-coffee-loader/vue";
 
 const produits = ref([]);
-const loader = new LithaLoader({ drink: "cappuccino", autoClose: 800 });
-onMounted(async () => {
-  const res = await loader.fetch("/api/produits");
+const coffee = useLithaLoader({ machine: "siphon", drink: "cappuccino", autoClose: 800 });
+
+async function charger() {
+  const res = await coffee.fetch("/api/produits");
   produits.value = await res.json();
-});
-onBeforeUnmount(() => loader.destroy());
+}
 </script>
+
+<template><button @click="charger">Charger les produits</button></template>
 ```
+
+Le loader est détruit automatiquement quand le composant est démonté.
 
 ### Angular
 
@@ -200,6 +223,16 @@ export class CoffeeLoaderService {
 | `track(promise \| promise[], ms?)` | Suit une ou plusieurs promesses |
 | `fetch(url, init?)` | `fetch` avec progression réelle |
 
+## Exemple : application Node.js (Express)
+
+Le dossier [`exemple-node`](exemple-node) contient une application Node.js qui installe le paquet depuis npm et affiche la machine à café pendant de **vrais chargements** de son API : progression réelle, durée inconnue et erreur serveur.
+
+```bash
+cd exemple-node
+npm install
+npm start        # puis http://localhost:3000
+```
+
 ## Démo et développement
 
 ```bash
@@ -225,7 +258,7 @@ npx playwright install chromium  # une seule fois
 npm test
 ```
 
-`tests/node.test.mjs` vérifie l'import côté serveur et le build ; `tests/browser.test.mjs` ouvre un vrai Chromium et vérifie l'accessibilité (dialog, focus rendu, Échap), la progression, les erreurs, `prefers-reduced-motion`, le son coupé par défaut et `fetch()`. Sans Playwright, les tests navigateur sont ignorés.
+`tests/frameworks.test.mjs` vérifie les intégrations React (avec la vraie bibliothèque React) et Vue. `tests/node.test.mjs` vérifie l'import côté serveur et le build ; `tests/browser.test.mjs` ouvre un vrai Chromium et vérifie l'accessibilité (dialog, focus rendu, Échap), la progression, les erreurs, `prefers-reduced-motion`, le son coupé par défaut et `fetch()`. Sans Playwright, les tests navigateur sont ignorés.
 
 ## Mettre la démo en ligne (GitHub Pages)
 
