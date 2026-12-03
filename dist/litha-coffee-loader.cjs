@@ -637,9 +637,21 @@ ${(m.streams || ["M112 145V222", "M128 145V222"]).map((st) => typeof st === "str
 </g>
 </svg>`;
 }
+function checkOptions(o) {
+const lists = [["drink", DRINKS], ["machine", MACHINES], ["lang", I18N]];
+for (const [key, known] of lists) {
+if (o[key] != null && !Object.prototype.hasOwnProperty.call(known, o[key])) {
+if (typeof console !== "undefined") {
+console.warn(`[litha-coffee-loader] ${key} « ${o[key]} » inconnu ; valeurs possibles : ${Object.keys(known).join(", ")}. Valeur par défaut utilisée : « ${DEFAULTS[key]} ».`);
+}
+o[key] = DEFAULTS[key];
+}
+}
+return o;
+}
 class LithaLoader {
 constructor(options = {}) {
-this.opts = { ...DEFAULTS, ...options, theme: { ...DEFAULTS.theme, ...(options.theme || {}) } };
+this.opts = checkOptions({ ...DEFAULTS, ...options, theme: { ...DEFAULTS.theme, ...(options.theme || {}) } });
 this.t = I18N[this.opts.lang] || I18N.fr;
 this.progress = 0; // valeur cible (0-100)
 this.shown = 0; // valeur affichée (lissée)
@@ -658,6 +670,33 @@ this._codeTimer = 0;
 this._tipLock = 0;
 this._audio = null; // { ctx, src }
 this._onKey = this._onKey.bind(this);
+}
+set(options = {}) {
+const prev = this.opts;
+this.opts = checkOptions({ ...prev, ...options, theme: { ...prev.theme, ...(options.theme || {}) } });
+this.t = I18N[this.opts.lang] || I18N.fr;
+if ("sound" in options) this._soundOn = !!options.sound;
+if (!this.el) return this;
+const redraw = ["machine", "drink", "lang", "codeScreen", "beans", "sugar", "showPercent", "soundToggle", "inline", "closable"]
+.some((k) => k in options && options[k] !== prev[k]);
+if (redraw) {
+const wasOpen = this.isOpen, p = this.progress, failed = this.isFailed;
+cancelAnimationFrame(this._raf); this._raf = 0;
+clearInterval(this._tipTimer); clearInterval(this._codeTimer); clearTimeout(this._closeTimer); clearTimeout(this._removeTimer);
+document.removeEventListener("keydown", this._onKey);
+this.el.remove(); this.el = null; this.isOpen = false;
+if (wasOpen) {
+const sim = this._simTimer; this._simTimer = 0;
+this.show();
+this._simTimer = sim;
+if (failed) this.fail(); else this.setProgress(p);
+}
+return this;
+}
+for (const [k, v] of Object.entries(this.opts.theme)) this.card.style.setProperty("--litha-" + k, v);
+if (this.isOpen && !this.isDone && !this.isFailed) this.$.title.textContent = this.opts.title || this.t.title;
+if ("sound" in options) { this._syncSoundBtn(); this._soundOn ? this._soundStart() : this._soundStop(); }
+return this;
 }
 show() {
 if (this.isOpen) return this;
@@ -1051,30 +1090,45 @@ else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); f
 }
 }
 }
+const WC_OPTIONS = ["drink", "machine", "lang", "title", "sound"];
 function defineElement(tag = "litha-coffee-loader") {
 if (typeof customElements === "undefined" || customElements.get(tag)) return;
 customElements.define(
 tag,
 class extends HTMLElement {
-static get observedAttributes() { return ["open", "progress"]; }
-connectedCallback() {
-this.loader = new LithaLoader({
+static get observedAttributes() { return ["open", "progress", ...WC_OPTIONS]; }
+_options() {
+return {
 drink: this.getAttribute("drink") || "espresso",
 machine: this.getAttribute("machine") || "classique",
 lang: this.getAttribute("lang") || "fr",
 title: this.getAttribute("title") || null,
 sound: this.hasAttribute("sound"),
+};
+}
+connectedCallback() {
+this.loader = new LithaLoader({
+...this._options(),
 onDone: () => this.dispatchEvent(new CustomEvent("litha-done")),
 onSugar: (n) => this.dispatchEvent(new CustomEvent("litha-sugar", { detail: n })),
 onError: () => this.dispatchEvent(new CustomEvent("litha-error")),
 onClose: () => { this.removeAttribute("open"); this.dispatchEvent(new CustomEvent("litha-close")); },
 });
-this.attributeChangedCallback();
+this._sync("open");
 }
-attributeChangedCallback() {
-if (!this.loader) return;
-if (this.hasAttribute("open")) this.loader.show(); else this.loader.hide();
-if (this.hasAttribute("progress")) this.loader.setProgress(this.getAttribute("progress"));
+attributeChangedCallback(name) { this._sync(name); }
+_sync(name) {
+const l = this.loader;
+if (!l) return;
+if (WC_OPTIONS.includes(name)) { l.set(this._options()); return; }
+const open = this.hasAttribute("open");
+if (!open) { if (l.isOpen) l.hide(); return; }
+if (!l.isOpen) l.show(); // une réouverture repart d'un verre vide
+if (this.hasAttribute("progress")) {
+const v = Number(this.getAttribute("progress"));
+if (v < l.progress && !l.isDone) { l.progress = 0; l.shown = 0; }
+l.setProgress(v);
+}
 }
 disconnectedCallback() { this.loader && this.loader.destroy(); }
 }

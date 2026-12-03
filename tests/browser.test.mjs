@@ -123,3 +123,40 @@ test("mode intégré : la machine s'affiche dans la page sans bloquer le clavier
   await p.keyboard.press("Tab");
   assert.equal(await p.evaluate(() => document.activeElement.id), "after");
 });
+
+test("valeur inconnue : avertissement dans la console et valeur par défaut", { skip }, async () => {
+  const p = await page();
+  const warns = []; p.on("console", (m) => m.type() === "warning" && warns.push(m.text()));
+  const r = await p.evaluate(() => { const l = new LithaCoffeeLoader({ drink: "mocha", machine: "fusee", lang: "xx" }); return [l.opts.drink, l.opts.machine, l.opts.lang]; });
+  assert.deepEqual(r, ["espresso", "classique", "fr"]);
+  assert.equal(warns.length, 3);
+  assert.match(warns[0], /mocha/);
+});
+
+test("set() change le titre tout de suite et redessine la machine en gardant la progression", { skip }, async () => {
+  const p = await page({ reducedMotion: "reduce" });
+  await p.evaluate(() => { window.l = new LithaCoffeeLoader({ autoClose: false }).start(40); });
+  await p.evaluate(() => l.set({ title: "Nouveau titre" }));
+  assert.equal(await p.locator(".litha-t").textContent(), "Nouveau titre");
+  await p.evaluate(() => l.set({ machine: "vintage", drink: "latte" }));
+  await p.waitForFunction(() => document.querySelector('[role="progressbar"]')?.getAttribute("aria-valuenow") === "40");
+  assert.equal(await p.locator(".litha-ov").count(), 1, "une seule fenêtre");
+  assert.equal(await p.locator(".litha-drink").textContent(), "Latte");
+});
+
+test("Web Component : une réouverture repart à zéro et suit la nouvelle progression", { skip }, async () => {
+  const p = await page({ reducedMotion: "reduce" });
+  await p.evaluate(() => {
+    LithaCoffeeLoader.defineElement();
+    const el = document.createElement("litha-coffee-loader");
+    el.setAttribute("open", ""); el.setAttribute("progress", "90");
+    document.body.append(el); window.el = el;
+  });
+  await p.waitForFunction(() => document.querySelector('[role="progressbar"]')?.getAttribute("aria-valuenow") === "90");
+  await p.evaluate(() => el.removeAttribute("open"));
+  await p.waitForFunction(() => !document.querySelector(".litha-ov"));
+  await p.evaluate(() => { el.setAttribute("open", ""); el.setAttribute("progress", "10"); });
+  await p.waitForFunction(() => document.querySelector('[role="progressbar"]')?.getAttribute("aria-valuenow") === "10");
+  await p.evaluate(() => el.setAttribute("machine", "moka"));
+  await p.waitForFunction(() => !!document.querySelector('.litha-machine g[transform]'));
+});

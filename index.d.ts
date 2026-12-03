@@ -57,6 +57,8 @@ export declare class LithaLoader {
   readonly isDone: boolean;
   readonly isFailed: boolean;
   show(): this;
+  /** Change les options pendant l'utilisation (couleurs et titre tout de suite ; machine, boisson ou langue redessinées). */
+  set(options: Partial<LithaOptions>): this;
   /** Sans argument : durée inconnue. Avec un nombre : progression en %. */
   start(progress?: number): this;
   /** Alias de hide(). */

@@ -30,7 +30,7 @@ Défi Litha Espresso Chartres, Nuit de l'Info 2026.
 - **Écran-terminal** : pendant l'extraction, l'écran de la machine affiche des commandes de développeur (`$ npm run brew`, `$ git pull --beans`…).
 - **Easter egg du sucre** : cliquez sur la machine (ou touche **S**) pour faire tomber un sucre dans le verre. Le barista commente à chaque sucre.
 - **Ambiance sonore facultative**, **désactivée par défaut** : bruit d'extraction et « ding » final, synthétisés en Web Audio (aucun fichier audio). Bouton 🔇/🔊 dans la fenêtre.
-- **Testé automatiquement** : 17 tests, sous Node.js et dans un vrai navigateur (Playwright), y compris avec la vraie bibliothèque React.
+- **Testé automatiquement** : 20 tests, sous Node.js et dans un vrai navigateur (Playwright), y compris avec la vraie bibliothèque React.
 - **Accessible** : `role="dialog"`, `role="progressbar"`, annonces `aria-live`, focus gardé dans la fenêtre, Échap pour fermer, respect de `prefers-reduced-motion`.
 - **Personnalisable** : couleurs, textes, langue (fr / en), fermeture automatique.
 - Fonctionne avec **JavaScript pur**, en **Web Component**, avec des **intégrations officielles React et Vue** (`/react`, `/vue`) et un exemple Angular.
@@ -101,7 +101,7 @@ defineElement(); // enregistre <litha-coffee-loader>
 <litha-coffee-loader open progress="40" drink="espresso" machine="vintage"></litha-coffee-loader>
 ```
 
-Changez l'attribut `progress` pour faire monter le café. Événements : `litha-done`, `litha-error`, `litha-close`, `litha-sugar`.
+Attributs suivis en direct : `open`, `progress`, `machine`, `drink`, `lang`, `title`, `sound`. Changez `progress` pour faire monter le café ; une réouverture repart d'un verre vide. Événements : `litha-done`, `litha-error`, `litha-close`, `litha-sugar`.
 
 ### React (intégration officielle)
 
@@ -205,6 +205,8 @@ export class CoffeeLoaderService {
 | `onError` | `function` | — | Appelée en cas d'échec |
 | `onClose` | `function` | — | Appelée à la fermeture |
 
+Une valeur inconnue (par exemple `drink: "mocha"`) n'est pas acceptée en silence : un avertissement s'affiche dans la console avec la liste des valeurs possibles, et la valeur par défaut est utilisée.
+
 ## Méthodes
 
 | Méthode | Rôle |
@@ -213,6 +215,7 @@ export class CoffeeLoaderService {
 | `start(progress?)` | Ouvre ; sans argument, durée inconnue |
 | `stop()` | Ferme (alias de `hide()`) |
 | `setSound(on)` | Active / coupe le son |
+| `set(options)` | Change les options pendant l'utilisation : couleurs et titre tout de suite ; machine, boisson ou langue redessinées en gardant la progression |
 | `addSugar()` | Ajoute un sucre (renvoie le total) |
 | `setProgress(0-100)` | Fait monter le café (ne redescend jamais) |
 | `done()` | Termine : café prêt |
@@ -262,7 +265,7 @@ npm test
 
 ## Mettre la démo en ligne (GitHub Pages)
 
-Poussez le projet sur GitHub, puis **Settings → Pages → Deploy from a branch → main / (root)**. La démo sera à `https://<pseudo>.github.io/litha-coffee-loader/demo/`. Pensez à lancer `npm run build` avant de pousser pour que `dist/` soit à jour.
+Poussez le projet sur GitHub, puis **Settings → Pages → Deploy from a branch → main / (root)**. La démo sera à `https://medleminemoustapha63-tech.github.io/nuitInfo/` (page d'accueil, avec un menu vers toutes les pages). Pensez à lancer `npm run build` avant de pousser pour que `dist/` soit à jour.
 
 ## Publier sur npm
 

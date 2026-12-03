@@ -5,7 +5,11 @@
 - Intégration React officielle : `@hamewi/litha-coffee-loader/react` (hook `useLithaLoader`, composant `<CoffeeLoader>`).
 - Intégration Vue 3 officielle : `@hamewi/litha-coffee-loader/vue` (composable `useLithaLoader`).
 - Fichier publié allégé : 54 Ko au lieu de 60 Ko (15 Ko compressé).
-- 17 tests automatiques, dont 3 pour React et Vue.
+- Nouvelle méthode `set(options)` : changer couleurs, titre, machine ou boisson pendant l'utilisation.
+- Valeurs vérifiées : une boisson, une machine ou une langue inconnue affiche un avertissement et prend la valeur par défaut.
+- Web Component : suit aussi `machine`, `drink`, `lang`, `title`, `sound` ; une réouverture repart d'un verre vide.
+- README : lien de la démo corrigé.
+- 20 tests automatiques, dont 3 pour React et Vue.
 
 ## 1.1.0
 
