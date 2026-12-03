@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Litha Coffee Loader – démo</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f6efe6,#17110d);--ink:light-dark(#24170f,#f3e9dd);--soft:light-dark(#fff,#241a14);--line:light-dark(#e3d6c6,#3a2b21);--acc:#c8743b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1000px;margin:0 auto}
+h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0 0 10px}
+.lead{max-width:60ch;font-size:17px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px;margin-top:24px}
+.card{background:var(--soft);border:1px solid var(--line);border-radius:18px;padding:20px}
+.card h2{margin:0 0 10px;font-size:20px}
+label{display:block;font-weight:600;margin:10px 0 4px}
+select,input{width:100%;min-height:44px;font:16px system-ui,sans-serif;padding:6px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+input[type=range]{padding:0;accent-color:var(--acc)}
+input[type=color]{padding:2px;width:64px}
+button{min-height:44px;padding:0 18px;margin:10px 8px 0 0;border:0;border-radius:999px;background:var(--acc);color:#fff;font:600 15px system-ui,sans-serif;cursor:pointer}
+button.ghost{background:transparent;color:var(--ink);border:2px solid var(--acc)}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+pre{background:#1d1410;color:#f3e9dd;padding:16px;border-radius:12px;overflow-x:auto;font-size:14px}
+.note{font-size:13px;opacity:.75}
+</style>
+</head>
+<body>
+<section class="band"><div class="wrap">
+  <h1>Faites couler le café, pas les performances.</h1>
+  <p class="lead">Démo du paquet <b>litha-coffee-loader</b> : une machine Litha Espresso remplit le verre au rythme du chargement. Quand c'est prêt, on déguste et la fenêtre se ferme.</p>
+
+  <div class="grid">
+    <div class="card">
+      <h2>Réglages</h2>
+      <label for="drink">Boisson</label>
+      <select id="drink"><option value="espresso">Espresso</option><option value="lungo">Lungo</option><option value="cappuccino" selected>Cappuccino</option><option value="latte">Latte</option></select>
+      <label for="lang">Langue</label>
+      <select id="lang"><option value="fr">Français</option><option value="en">English</option></select>
+      <label for="dur">Durée simulée : <span id="durv">5</span> s</label>
+      <input id="dur" type="range" min="1" max="15" value="5">
+      <label for="acc">Couleur d'accent</label>
+      <input id="acc" type="color" value="#c8743b">
+      <label><input id="auto" type="checkbox" style="width:auto;min-height:0"> Fermeture automatique 1,5 s après la fin</label>
+      <label><input id="snd" type="checkbox" style="width:auto;min-height:0"> Ambiance sonore</label>
+      <label><input id="humor" type="checkbox" checked style="width:auto;min-height:0"> Messages humoristiques</label>
+      <label><input id="beans" type="checkbox" checked style="width:auto;min-height:0"> Grains de café</label>
+    </div>
+
+    <div class="card">
+      <h2>Essayer</h2>
+      <p>Trois façons de piloter le loader :</p>
+      <button id="b1">Progression pas à pas</button>
+      <button id="b2" class="ghost">Suivre 6 requêtes</button>
+      <button id="b3" class="ghost">Durée inconnue</button>
+      <button id="b4" class="ghost">Chargement en échec</button>
+      <p class="note" id="log" role="status"></p>
+    </div>
+  </div>
+</div></section>
+
+<script src="../dist/litha-coffee-loader.umd.js"></script>
+<script>
+{
+  const $ = (s) => document.querySelector(s);
+  const log = (t) => ($("#log").textContent = t);
+  $("#dur").addEventListener("input", () => ($("#durv").textContent = $("#dur").value));
+
+  const make = () => new LithaCoffeeLoader({
+    drink: $("#drink").value,
+    lang: $("#lang").value,
+    theme: { accent: $("#acc").value },
+    autoClose: $("#auto").checked ? 1500 : false,
+    sound: $("#snd").checked,
+    humor: $("#humor").checked,
+    beans: $("#beans").checked,
+    onDone: () => log("Café prêt."),
+    onClose: () => log("Fenêtre fermée."),
+  });
+  const ms = () => $("#dur").value * 1000;
+
+  // 1. progression manuelle : on appelle setProgress() nous-mêmes
+  $("#b1").addEventListener("click", () => {
+    const l = make().show();
+    let p = 0;
+    const step = ms() / 25;
+    const t = setInterval(() => {
+      p += 4 + Math.random() * 4;
+      l.setProgress(p);
+      if (p >= 100) clearInterval(t);
+    }, step);
+  });
+
+  // 2. un tableau de promesses : le verre monte à chaque requête terminée
+  $("#b2").addEventListener("click", () => {
+    const jobs = Array.from({ length: 6 }, (_, i) => new Promise((r) => setTimeout(r, (ms() / 6) * (i + 1) * (0.7 + Math.random() * 0.6), i)));
+    make().track(jobs).then(() => log("6 requêtes terminées."));
+  });
+
+  // 3. durée inconnue : progression simulée, puis fin quand la tâche se termine
+  $("#b3").addEventListener("click", () => {
+    const work = new Promise((r) => setTimeout(r, ms()));
+    make().track(work, ms());
+  });
+
+  // 4. échec : la machine se grippe, la fenêtre reste fermable
+  $("#b4").addEventListener("click", () => {
+    const work = new Promise((_, ko) => setTimeout(() => ko(new Error("réseau coupé")), ms() / 2));
+    make().track(work, ms()).catch((e) => log("Échec : " + e.message));
+  });
+}
+</script>
+</body>
+</html>

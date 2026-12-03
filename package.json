@@ -1,0 +1,52 @@
+{
+  "name": "@hamewi/litha-coffee-loader",
+  "version": "1.1.0",
+  "publishConfig": {
+    "access": "public"
+  },
+  "description": "Un loader en forme de machine à café Litha Espresso : une popup où le café coule pendant le chargement. Zéro dépendance.",
+  "type": "module",
+  "main": "./dist/litha-coffee-loader.cjs",
+  "module": "./src/index.js",
+  "types": "./index.d.ts",
+  "unpkg": "./dist/litha-coffee-loader.umd.js",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "import": "./src/index.js",
+      "require": "./dist/litha-coffee-loader.cjs"
+    }
+  },
+  "files": [
+    "src",
+    "dist",
+    "index.d.ts",
+    "README.md",
+    "LICENSE"
+  ],
+  "sideEffects": false,
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "npm run build && node --test tests/node.test.mjs tests/browser.test.mjs",
+    "prepublishOnly": "npm run build && npm test",
+    "demo": "npx --yes serve ."
+  },
+  "keywords": [
+    "loader",
+    "spinner",
+    "coffee",
+    "cafe",
+    "popup",
+    "modal",
+    "progress",
+    "web-component",
+    "nuit-de-l-info",
+    "litha",
+    "sound",
+    "accessibility"
+  ],
+  "license": "MIT",
+  "devDependencies": {
+    "playwright": "^1.49.0"
+  }
+}

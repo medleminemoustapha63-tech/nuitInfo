@@ -1,0 +1,224 @@
+# litha-coffee-loader ☕
+
+> Faites couler le café, pas les performances !
+
+Un indicateur de chargement en forme de **machine à café Litha Espresso**. Il s'ouvre dans une fenêtre modale, la machine remplit un verre au rythme du chargement, et quand tout est chargé, le café est prêt et la fenêtre peut se fermer.
+
+Défi Litha Espresso Chartres, Nuit de l'Info 2026.
+
+## Points forts
+
+- **Zéro dépendance**, un seul fichier, quelques Ko.
+- **Performant** : le verre, la jauge et la fenêtre sont animés avec `transform` et `opacity` (GPU) ; seuls de petits détails (filet de café, voyant) animent `stroke-dashoffset` et `fill`. Une seule feuille de style injectée, et toute animation s'arrête quand la fenêtre est fermée.
+- **4 boissons** : `espresso`, `lungo`, `cappuccino` (mousse de lait), `latte` (lait, café, mousse).
+- **Vraie progression** : `setProgress()`, suivi de promesses, ou `fetch()` qui mesure les octets reçus.
+- **Gère les erreurs** : promesse rejetée, réponse HTTP en erreur ou réseau coupé : la fenêtre affiche un message d'échec et peut toujours être fermée (bouton, croix, Échap). L'utilisateur n'est jamais bloqué.
+- **Mode durée inconnue** : la jauge avance seule de plus en plus lentement, puis se termine quand la tâche finit.
+- **Étapes de préparation** (mouture, tassage, extraction, crema), **anecdotes RSE Litha** et **messages humoristiques** pendant l'attente.
+- **Effets visuels** : filet de café, grains qui tombent dans la machine, mousse de lait, vapeur quand le café est prêt.
+- **Écran-terminal** : pendant l'extraction, l'écran de la machine affiche des commandes de développeur (`$ npm run brew`, `$ git pull --beans`…).
+- **Easter egg du sucre** : cliquez sur la machine (ou touche **S**) pour faire tomber un sucre dans le verre. Le barista commente à chaque sucre.
+- **Ambiance sonore facultative**, **désactivée par défaut** : bruit d'extraction et « ding » final, synthétisés en Web Audio (aucun fichier audio). Bouton 🔇/🔊 dans la fenêtre.
+- **Testé automatiquement** : tests Node (SSR, build) et tests dans un vrai navigateur (Playwright).
+- **Accessible** : `role="dialog"`, `role="progressbar"`, annonces `aria-live`, focus gardé dans la fenêtre, Échap pour fermer, respect de `prefers-reduced-motion`.
+- **Personnalisable** : couleurs, textes, langue (fr / en), fermeture automatique.
+- Fonctionne avec **JavaScript pur, React, Angular, Vue**, et en **Web Component**.
+
+## Installation
+
+```bash
+npm install @hamewi/litha-coffee-loader
+```
+
+Sans npm (balise script) :
+
+```html
+<script src="https://unpkg.com/@hamewi/litha-coffee-loader"></script>
+<script>const loader = new LithaCoffeeLoader({ drink: "latte" });</script>
+```
+
+## Utilisation
+
+```js
+import LithaLoader from "@hamewi/litha-coffee-loader";
+
+const loader = new LithaLoader({ drink: "cappuccino" });
+loader.show();
+loader.setProgress(30);
+loader.setProgress(75);
+loader.done(); // le café est prêt, bouton « Déguster »
+```
+
+Raccourcis pour déclencher et arrêter le loader :
+
+```js
+const loader = new LithaLoader();
+loader.start();     // durée inconnue : la jauge avance seule
+loader.start(0);    // progression réelle : appelez ensuite setProgress()
+loader.stop();      // ferme immédiatement
+
+new LithaLoader({ sound: true }).start(); // avec ambiance sonore
+```
+
+### Suivre une tâche
+
+```js
+// une promesse dont on ne connaît pas la durée
+await new LithaLoader().track(chargerDonnees(), 3000);
+
+// plusieurs promesses : le verre monte à chaque promesse résolue
+await new LithaLoader().track([api("/a"), api("/b"), api("/c")]);
+
+// un téléchargement avec progression réelle (Content-Length)
+const res = await new LithaLoader({ drink: "latte" }).fetch("/gros-fichier.json");
+const data = await res.json();
+```
+
+En cas d'échec, la fenêtre passe en mode erreur au lieu d'annoncer un café prêt :
+
+- `track()` : si une promesse est rejetée, l'erreur s'affiche et la promesse renvoyée est rejetée avec la même erreur.
+- `fetch()` : si le réseau est coupé, la promesse est rejetée ; si le serveur répond 404 ou 500, la réponse est renvoyée telle quelle (vérifiez `res.ok`).
+
+### Web Component
+
+```js
+import { defineElement } from "@hamewi/litha-coffee-loader";
+defineElement(); // enregistre <litha-coffee-loader>
+```
+
+```html
+<litha-coffee-loader open progress="40" drink="espresso"></litha-coffee-loader>
+```
+
+Changez l'attribut `progress` pour faire monter le café. Événements : `litha-done`, `litha-error`, `litha-close`, `litha-sugar`.
+
+### React
+
+```jsx
+import { useEffect } from "react";
+import LithaLoader from "@hamewi/litha-coffee-loader";
+
+export default function ProduitsPage() {
+  useEffect(() => {
+    const loader = new LithaLoader({ drink: "latte", autoClose: 800 });
+    loader.fetch("/api/produits").then((r) => r.json()).then(setProduits);
+    return () => loader.destroy();
+  }, []);
+  // ...
+}
+```
+
+### Vue 3
+
+```vue
+<script setup>
+import { onMounted, onBeforeUnmount, ref } from "vue";
+import LithaLoader from "@hamewi/litha-coffee-loader";
+
+const produits = ref([]);
+const loader = new LithaLoader({ drink: "cappuccino", autoClose: 800 });
+onMounted(async () => {
+  const res = await loader.fetch("/api/produits");
+  produits.value = await res.json();
+});
+onBeforeUnmount(() => loader.destroy());
+</script>
+```
+
+### Angular
+
+```ts
+import { Injectable } from "@angular/core";
+import LithaLoader, { LithaOptions } from "@hamewi/litha-coffee-loader";
+
+@Injectable({ providedIn: "root" })
+export class CoffeeLoaderService {
+  track<T>(work: Promise<T>, options?: LithaOptions): Promise<T> {
+    return new LithaLoader({ autoClose: 800, ...options }).track(work);
+  }
+}
+
+// dans un composant : await this.coffee.track(firstValueFrom(this.http.get("/api/produits")));
+```
+
+## Options
+
+| Option | Type | Par défaut | Rôle |
+|---|---|---|---|
+| `drink` | `"espresso" \| "lungo" \| "cappuccino" \| "latte"` | `"espresso"` | Boisson préparée |
+| `lang` | `"fr" \| "en"` | `"fr"` | Langue des textes |
+| `title` | `string` | « Votre café se prépare » | Titre pendant la préparation |
+| `readyText` | `string` | « Votre café est prêt ! » | Titre à la fin |
+| `errorText` | `string` | « Oups, la machine s'est grippée » | Titre en cas d'échec |
+| `steps` | `[seuil, texte][]` | mouture, tassage… | Messages selon le pourcentage |
+| `tips` | `string[] \| false` | anecdotes Litha | Phrases qui défilent pendant l'attente |
+| `humor` | `boolean` | `true` | Ajoute des messages humoristiques aux anecdotes |
+| `beans` | `boolean` | `true` | Grains de café qui tombent dans la machine |
+| `sound` | `boolean` | `false` | Ambiance sonore (désactivée par défaut) |
+| `soundToggle` | `boolean` | `true` | Bouton 🔇/🔊 dans la fenêtre |
+| `codeScreen` | `boolean` | `true` | Commandes qui défilent sur l'écran de la machine |
+| `sugar` | `boolean` | `true` | Easter egg : clic sur la machine ou touche S |
+| `onSugar` | `function(n)` | — | Appelée à chaque sucre ajouté |
+| `tipInterval` | `number` (ms) | `4000` | Durée d'affichage d'une anecdote |
+| `showPercent` | `boolean` | `true` | Afficher le pourcentage |
+| `closable` | `true \| false \| "done"` | `"done"` | Quand l'utilisateur peut fermer |
+| `autoClose` | `false \| number` (ms) | `false` | Fermeture automatique après la fin |
+| `container` | `HTMLElement` | `document.body` | Où insérer la fenêtre |
+| `theme` | objet | — | `body`, `accent`, `coffee`, `crema`, `foam`, `milk`, `card`, `ink` |
+| `onDone` | `function` | — | Appelée quand le café est prêt |
+| `onError` | `function` | — | Appelée en cas d'échec |
+| `onClose` | `function` | — | Appelée à la fermeture |
+
+## Méthodes
+
+| Méthode | Rôle |
+|---|---|
+| `show()` | Ouvre la fenêtre (verre vide) |
+| `start(progress?)` | Ouvre ; sans argument, durée inconnue |
+| `stop()` | Ferme (alias de `hide()`) |
+| `setSound(on)` | Active / coupe le son |
+| `addSugar()` | Ajoute un sucre (renvoie le total) |
+| `setProgress(0-100)` | Fait monter le café (ne redescend jamais) |
+| `done()` | Termine : café prêt |
+| `fail(message?)` | Termine en erreur : message d'échec, fenêtre fermable |
+| `hide()` | Ferme la fenêtre et rend le focus |
+| `destroy()` | Ferme et libère la mémoire |
+| `simulate(ms)` | Progression automatique pour une durée inconnue |
+| `track(promise \| promise[], ms?)` | Suit une ou plusieurs promesses |
+| `fetch(url, init?)` | `fetch` avec progression réelle |
+
+## Démo et développement
+
+```bash
+npm run build   # génère dist/litha-coffee-loader.umd.js
+```
+
+Ouvrez ensuite `demo/index.html` (démo technique) ou `demo/clients.html` (vitrine pour les clients Litha). Un double-clic suffit.
+
+## Tests
+
+```bash
+npm install                      # installe Playwright (devDependency)
+npx playwright install chromium  # une seule fois
+npm test
+```
+
+`tests/node.test.mjs` vérifie l'import côté serveur et le build ; `tests/browser.test.mjs` ouvre un vrai Chromium et vérifie l'accessibilité (dialog, focus rendu, Échap), la progression, les erreurs, `prefers-reduced-motion`, le son coupé par défaut et `fetch()`. Sans Playwright, les tests navigateur sont ignorés.
+
+## Mettre la démo en ligne (GitHub Pages)
+
+Poussez le projet sur GitHub, puis **Settings → Pages → Deploy from a branch → main / (root)**. La démo sera à `https://<pseudo>.github.io/litha-coffee-loader/demo/`. Pensez à lancer `npm run build` avant de pousser pour que `dist/` soit à jour.
+
+## Publier sur npm
+
+```bash
+npm login
+npm version minor   # ou modifiez "version" à la main
+npm publish
+```
+
+Si le nom est déjà pris, changez `name` dans `package.json` (par exemple `@votre-pseudo/litha-coffee-loader`) puis `npm publish --access public`.
+
+## Licence
+
+MIT
