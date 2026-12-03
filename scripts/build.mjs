@@ -17,6 +17,8 @@ ${body}
 LithaLoader.LithaLoader = LithaLoader;
 LithaLoader.defineElement = defineElement;
 LithaLoader.drinks = drinks;
+LithaLoader.machines = machines;
+LithaLoader.machinePreview = machinePreview;
 return LithaLoader;
 });
 `;

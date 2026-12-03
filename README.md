@@ -6,10 +6,21 @@ Un indicateur de chargement en forme de **machine à café Litha Espresso**. Il 
 
 Défi Litha Espresso Chartres, Nuit de l'Info 2026.
 
+**Démo en ligne :** <https://medleminemoustapha63-tech.github.io/nuitInfo/>
+(page d'accueil, vitrine clients, application employé / administrateur et démo technique)
+
+**Code source :** <https://github.com/medleminemoustapha63-tech/nuitInfo>
+
 ## Points forts
 
 - **Zéro dépendance**, un seul fichier, quelques Ko.
 - **Performant** : le verre, la jauge et la fenêtre sont animés avec `transform` et `opacity` (GPU) ; seuls de petits détails (filet de café, voyant) animent `stroke-dashoffset` et `fill`. Une seule feuille de style injectée, et toute animation s'arrête quand la fenêtre est fermée.
+- **14 machines à café** au choix, toutes avec les mêmes animations :
+  - *espresso* : `classique`, `vintage` (levier), `barista` (machine de bar), `compacte` (capsules), `automatique` (avec broyeur) ;
+  - *électriques* : `filtre` (cafetière filtre), `dosettes`, `distributeur` (machine de bureau), `percolateur` ;
+  - *manuelles* : `moka` (cafetière italienne qui verse), `piston` (French press qui verse), `pourover` (filtre à la main et bouilloire), `siphon` (siphon à balancier) ;
+  - *du monde* : `coldbrew` (tour goutte-à-goutte).
+  Pour les méthodes manuelles, une petite ardoise de café affiche le pourcentage.
 - **4 boissons** : `espresso`, `lungo`, `cappuccino` (mousse de lait), `latte` (lait, café, mousse).
 - **Vraie progression** : `setProgress()`, suivi de promesses, ou `fetch()` qui mesure les octets reçus.
 - **Gère les erreurs** : promesse rejetée, réponse HTTP en erreur ou réseau coupé : la fenêtre affiche un message d'échec et peut toujours être fermée (bouton, croix, Échap). L'utilisateur n'est jamais bloqué.
@@ -42,7 +53,7 @@ Sans npm (balise script) :
 ```js
 import LithaLoader from "@hamewi/litha-coffee-loader";
 
-const loader = new LithaLoader({ drink: "cappuccino" });
+const loader = new LithaLoader({ drink: "cappuccino", machine: "vintage" });
 loader.show();
 loader.setProgress(30);
 loader.setProgress(75);
@@ -87,7 +98,7 @@ defineElement(); // enregistre <litha-coffee-loader>
 ```
 
 ```html
-<litha-coffee-loader open progress="40" drink="espresso"></litha-coffee-loader>
+<litha-coffee-loader open progress="40" drink="espresso" machine="vintage"></litha-coffee-loader>
 ```
 
 Changez l'attribut `progress` pour faire monter le café. Événements : `litha-done`, `litha-error`, `litha-close`, `litha-sugar`.
@@ -146,6 +157,7 @@ export class CoffeeLoaderService {
 | Option | Type | Par défaut | Rôle |
 |---|---|---|---|
 | `drink` | `"espresso" \| "lungo" \| "cappuccino" \| "latte"` | `"espresso"` | Boisson préparée |
+| `machine` | `string` (voir la liste des 14 machines) | `"classique"` | Machine à café dessinée |
 | `lang` | `"fr" \| "en"` | `"fr"` | Langue des textes |
 | `title` | `string` | « Votre café se prépare » | Titre pendant la préparation |
 | `readyText` | `string` | « Votre café est prêt ! » | Titre à la fin |
@@ -163,6 +175,7 @@ export class CoffeeLoaderService {
 | `showPercent` | `boolean` | `true` | Afficher le pourcentage |
 | `closable` | `true \| false \| "done"` | `"done"` | Quand l'utilisateur peut fermer |
 | `autoClose` | `false \| number` (ms) | `false` | Fermeture automatique après la fin |
+| `inline` | `boolean` | `false` | Afficher la machine dans la page (dans `container`) plutôt qu'en fenêtre modale |
 | `container` | `HTMLElement` | `document.body` | Où insérer la fenêtre |
 | `theme` | objet | — | `body`, `accent`, `coffee`, `crema`, `foam`, `milk`, `card`, `ink` |
 | `onDone` | `function` | — | Appelée quand le café est prêt |
@@ -193,7 +206,16 @@ export class CoffeeLoaderService {
 npm run build   # génère dist/litha-coffee-loader.umd.js
 ```
 
-Ouvrez ensuite `demo/index.html` (démo technique) ou `demo/clients.html` (vitrine pour les clients Litha). Un double-clic suffit.
+Ouvrez ensuite `index.html` à la racine du projet (double-clic) : un menu relie toutes les pages, à savoir `demo/app.html` (application), `demo/clients.html` (vitrine pour les clients Litha) et `demo/index.html` (démo technique).
+
+### Application de démonstration : `demo/app.html`
+
+Une petite application « café d'entreprise » qui montre le loader en situation réelle, avec deux profils :
+
+- **Employé** : commande une boisson (le loader s'affiche pendant la préparation), ajoute des sucres, active le son et consulte ses commandes du jour.
+- **Administrateur** (code de démo : `1234`) : règle les couleurs et le titre du loader, gère les messages affichés pendant l'attente, choisit les boissons proposées, règle le son, la fermeture automatique et la durée, et consulte les statistiques (commandes, boisson préférée, sucres).
+
+Les réglages de l'administrateur s'appliquent immédiatement aux commandes des employés. Les données sont enregistrées dans le navigateur (`localStorage`) : c'est une démo sans serveur, le code administrateur n'est donc pas une vraie protection.
 
 ## Tests
 

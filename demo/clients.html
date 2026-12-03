@@ -17,7 +17,7 @@
   --serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
   --sans:"Avenir Next",Avenir,"Segoe UI",system-ui,-apple-system,sans-serif;
 }
-*{box-sizing:border-box}
+*{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 body{margin:0;background:var(--kraft);color:var(--ink);font:17px/1.6 var(--sans);
@@ -28,7 +28,7 @@ a{color:inherit}
 header.top{display:flex;justify-content:space-between;align-items:center;padding:22px 0}
 .brand{font:700 20px/1 var(--serif);letter-spacing:.02em;text-decoration:none}
 .brand small{display:block;font:500 12px/1.4 var(--sans);opacity:.7;letter-spacing:0;margin-top:4px}
-nav a{margin-left:22px;font-size:15px;text-decoration:none;border-bottom:1px solid transparent}
+nav a{margin-left:10px;padding:10px 8px;display:inline-block;font-size:15px;text-decoration:none;border-bottom:1px solid transparent}
 nav a:hover{border-color:currentColor}
 @media (max-width:640px){nav{display:none}}
 
@@ -60,6 +60,44 @@ kbd{font:600 13px var(--sans);border:1px solid rgba(42,25,16,.35);border-bottom-
 .drink .desc{grid-column:1;font-size:14px;opacity:.72}
 .drink .go{grid-row:1/span 2;grid-column:2;font-size:14px;font-weight:600;color:var(--crema);white-space:nowrap}
 
+
+/* En haut de page : la machine et le choix des machines */
+.topm{display:flex;flex-direction:column;align-items:center;text-align:center;padding:4px 0 clamp(40px,6vw,72px)}
+.topm h1{font:600 clamp(32px,4.6vw,50px)/1.05 var(--serif);margin:0 0 8px;max-width:none;letter-spacing:-.015em}
+.topm .lead{margin:0 auto 18px;font-size:18px;max-width:60ch}
+#stage{width:min(370px,100%);transition:filter .4s}
+#stage.off .litha-svg{filter:grayscale(1) brightness(.92);opacity:.7}
+#stage.off .litha-bar,#stage.off .litha-meta,#stage.off .litha-tip{display:none}
+.duo{display:grid;grid-template-columns:minmax(0,370px) minmax(0,1fr);gap:clamp(24px,4vw,48px);align-items:start;width:100%;text-align:left}
+.duo .left{display:flex;flex-direction:column;align-items:center;text-align:center}
+.steer{display:flex;gap:10px;margin-top:10px}
+@media (max-width:900px){.duo{grid-template-columns:1fr;text-align:center}}
+.mname{margin:12px 0 0;line-height:1.3;min-height:2.6em}
+.mname b{display:block;font:600 21px/1.2 var(--serif)}
+.mname span{display:block;font-size:14px;opacity:.75}
+.topm .choose{width:100%;padding:0}
+.choose h2{font:600 22px/1.2 var(--serif);margin:0 0 12px}
+.rail{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px}
+.arrow{display:inline-flex;align-items:center;justify-content:center;width:52px;height:52px;border:0;border-radius:50%;
+  background:var(--roast);color:var(--paper);cursor:pointer;transition:background .15s,transform .1s}
+.arrow:hover{background:#4c2d1d}
+.arrow:active{transform:scale(.94)}
+.arrow svg{width:20px;height:20px}
+.thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:10px;padding:2px}
+@media (max-width:900px){.thumbs{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px 4px 12px;scrollbar-width:thin}}
+.thumb{flex:0 0 108px;scroll-snap-align:center;display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 6px 8px;
+  border:0;border-radius:16px;background:var(--paper);box-shadow:inset 0 0 0 2px rgba(42,25,16,.14);cursor:pointer;color:inherit;font:inherit;transition:box-shadow .15s,transform .15s}
+.thumb:hover{transform:translateY(-2px)}
+.thumb svg{width:70px;height:auto;pointer-events:none}
+.thumb b{font-size:13.5px;line-height:1.2}
+.thumb small{font-size:12px;opacity:.7;line-height:1.2}
+.thumb[aria-pressed=true]{box-shadow:inset 0 0 0 3px var(--ink);background:#fff}
+@media (max-width:520px){.arrow{width:46px;height:46px}.thumb{flex-basis:100px}}
+@media (prefers-reduced-motion:reduce){#stage,.arrow,.thumb{transition:none}}
+/* La carte, première spécification sous la machine */
+.carte{display:grid;grid-template-columns:1fr 1fr;gap:clamp(24px,5vw,64px);align-items:center}
+@media (max-width:860px){.carte{grid-template-columns:1fr}}
+
 /* Sections */
 section{padding:clamp(48px,8vw,96px) 0}
 h2.big{font:600 clamp(30px,4.4vw,46px)/1.08 var(--serif);margin:0 0 14px;max-width:20ch;letter-spacing:-.01em}
@@ -78,6 +116,16 @@ h2.big{font:600 clamp(30px,4.4vw,46px)/1.08 var(--serif);margin:0 0 14px;max-wid
 @media (max-width:760px){.effects li{grid-template-columns:1fr}.try{justify-self:start}}
 
 /* À vos couleurs */
+.models{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:10px;margin:0 0 22px;padding:0;border:0}
+.models legend{font-weight:600;margin-bottom:10px;padding:0}
+.models .fam{grid-column:1/-1;margin:8px 0 0;font-size:14px;font-weight:600;opacity:.75}
+.model{position:relative;display:block}
+.model input{position:absolute;opacity:0;inset:0;cursor:pointer;margin:0}
+.model span{display:flex;flex-direction:column;gap:2px;min-height:64px;padding:10px 12px;border-radius:14px;background:var(--paper);box-shadow:inset 0 0 0 2px rgba(42,25,16,.18);font-weight:600}
+.model small{font-weight:400;font-size:13px;opacity:.75;line-height:1.3}
+.model input:checked+span{box-shadow:inset 0 0 0 3px var(--ink);background:#fff}
+.model input:focus-visible+span{outline:3px solid var(--leaf);outline-offset:3px}
+
 .brandkit{display:grid;grid-template-columns:1fr 1fr;gap:clamp(24px,5vw,64px);align-items:start}
 @media (max-width:760px){.brandkit{grid-template-columns:1fr}}
 .swatches{display:flex;flex-wrap:wrap;gap:12px;margin:0 0 22px;padding:0;border:0}
@@ -111,23 +159,51 @@ footer{padding:40px 0 60px;font-size:14px}
 footer p{margin:4px 0;opacity:.8}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 </style>
+<style>
+.lnav{display:flex;flex-wrap:wrap;gap:4px 6px;align-items:center;padding:8px clamp(12px,4vw,40px);background:#2a1910;font:600 14px/1.2 "Avenir Next",Avenir,"Segoe UI",system-ui,sans-serif}
+.lnav b{color:#c98b4f;margin-right:10px;font:700 15px "Iowan Old Style","Palatino Linotype",Georgia,serif}
+.lnav a{color:#f7f0e4;text-decoration:none;padding:8px 12px;border-radius:999px;min-height:36px;display:inline-flex;align-items:center}
+.lnav a:hover{background:rgba(247,240,228,.12)}
+.lnav a[aria-current=page]{background:#f7f0e4;color:#2a1910}
+.lnav a:focus-visible{outline:3px solid #c98b4f;outline-offset:2px}
+</style>
 </head>
 <body>
+<nav class="lnav" aria-label="Pages du projet"><b>Litha Coffee Loader</b><a href="../index.html">Accueil</a><a href="clients.html" aria-current="page">Vitrine clients</a><a href="app.html">Application employé / admin</a><a href="index.html">Démo technique</a></nav>
 <div class="wrap">
   <header class="top">
     <a class="brand" href="#">Litha Espresso<small>Chartres · solutions café en entreprise</small></a>
     <nav aria-label="Sections"><a href="#effets">Les effets</a><a href="#couleurs">À vos couleurs</a><a href="#integrer">Intégrer</a></nav>
   </header>
 
-  <main>
-    <div class="hero">
-      <div>
-        <h1>Le chargement devient une pause café.</h1>
-        <p class="lead">Pendant que votre application charge, une machine Litha Espresso remplit un verre sous les yeux de vos utilisateurs. Quand tout est prêt, le café aussi.</p>
-        <button class="cta" id="brew" type="button">Lancer une préparation</button>
-        <p class="hint">Pendant la préparation, cliquez sur la machine ou appuyez sur <kbd>S</kbd> pour ajouter un sucre.</p>
+  <main class="topm">
+    <h1>Le chargement devient une pause café.</h1>
+    <p class="lead">Choisissez la forme de votre machine : elle s'allume et prépare le café.</p>
+    <div class="duo">
+      <div class="left">
+        <div id="stage" class="off"></div>
+        <p class="mname" id="mname" aria-live="polite"><b>Choisissez une forme</b><span>14 machines au choix</span></p>
+        <div class="steer">
+          <button class="arrow" type="button" id="prev" aria-label="Machine précédente"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4 6.5 10l6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <button class="arrow" type="button" id="next" aria-label="Machine suivante"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m7.5 4 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        </div>
       </div>
+      <section class="choose" aria-labelledby="choose-t">
+        <h2 id="choose-t">Choisissez la forme de la machine</h2>
+        <div class="thumbs" id="thumbs" role="group" aria-label="Formes de machine"></div>
+      </section>
+    </div>
+  </main>
+</div>
 
+<section class="paper" id="carte" aria-labelledby="carte-t">
+  <div class="wrap carte">
+    <div>
+      <h2 class="big" id="carte-t">Pendant le chargement, une vraie pause café</h2>
+      <p class="intro">Dans votre application, la machine s'ouvre dans une fenêtre pendant que les données chargent, puis le café est prêt quand tout est chargé. Choisissez une boisson pour le voir avec la machine sélectionnée.</p>
+      <button class="cta" id="brew" type="button">Lancer une préparation</button>
+      <p class="hint">Pendant la préparation, cliquez sur la machine ou appuyez sur <kbd>S</kbd> pour ajouter un sucre.</p>
+    </div>
       <div class="menu" aria-labelledby="menu-t">
         <h2 id="menu-t">La carte</h2>
         <p class="sub">Choisissez la boisson qui accompagne le chargement.</p>
@@ -138,29 +214,29 @@ footer p{margin:4px 0;opacity:.8}
           <li><button class="drink" type="button" data-drink="latte"><span class="name">Latte</span><span class="desc">Lait chaud, un trait de café, de la mousse.</span><span class="go">Préparer</span></button></li>
         </ul>
       </div>
-    </div>
-  </main>
-</div>
+  </div>
+</section>
 
-<section class="paper" id="effets" aria-labelledby="effets-t">
+<section id="effets" aria-labelledby="effets-t">
   <div class="wrap">
-    <h2 class="big" id="effets-t">Cinq détails qui rendent l'attente agréable</h2>
+    <h2 class="big" id="effets-t">Six détails qui rendent l'attente agréable</h2>
     <p class="intro">Chaque effet se teste ici, en vrai. Ils sont tous réglables et s'effacent si l'utilisateur a demandé moins d'animations.</p>
     <ul class="effects">
       <li><h3>Un écran qui tape du code</h3><p>Pendant l'extraction, l'écran de la machine affiche des commandes comme <code>npm run brew</code> ou <code>git pull --beans</code>.</p><button class="try" type="button" data-try="code">Essayer</button></li>
       <li><h3>Un sucre ?</h3><p>Un clic sur la machine fait tomber un sucre dans le verre. Au quatrième, le barista commence à s'inquiéter.</p><button class="try" type="button" data-try="sugar">Essayer</button></li>
-      <li><h3>Le café prêt fume</h3><p>Quand le chargement se termine, le verre glisse vers vous et la vapeur monte. La fenêtre se ferme d'un clic, d'Échap ou toute seule.</p><button class="try" type="button" data-try="ready">Essayer</button></li>
+      <li><h3>Le café prêt fume</h3><p>Quand le chargement se termine, la machine s'arrête et la vapeur monte du verre. La fenêtre se ferme d'un clic, d'Échap ou toute seule.</p><button class="try" type="button" data-try="ready">Essayer</button></li>
       <li><h3>Grains, crema et mousse</h3><p>Les grains tombent dans la machine, le café coule en deux filets et chaque boisson a ses propres couches.</p><button class="try" type="button" data-try="layers">Essayer</button></li>
+      <li><h3>Quatorze machines</h3><p>Espresso, cafetière filtre, distributeur de bureau, cafetière italienne, piston, siphon, cold brew… Chaque clic sur « Essayer » passe à la machine suivante, en haut de la page.</p><button class="try" type="button" data-try="models">Essayer</button></li>
       <li><h3>Une anecdote, un sourire</h3><p>Les messages alternent entre les engagements de Litha et une touche d'humour : « Erreur 404 : sucre introuvable ».</p><button class="try" type="button" data-try="tips">Essayer</button></li>
     </ul>
   </div>
 </section>
 
-<section id="couleurs" aria-labelledby="couleurs-t">
+<section class="paper" id="couleurs" aria-labelledby="couleurs-t">
   <div class="wrap brandkit">
     <div>
-      <h2 class="big" id="couleurs-t">À vos couleurs, avec vos mots</h2>
-      <p class="intro">Le loader se règle sur l'identité de votre entreprise : couleur de la machine, couleur d'accent, titre affiché pendant la préparation.</p>
+      <h2 class="big" id="couleurs-t">Vos couleurs, vos mots</h2>
+      <p class="intro">Avec la machine choisie en haut de la page, réglez les couleurs et le titre affiché pendant la préparation.</p>
       <fieldset class="swatches">
         <legend>Couleur de la machine</legend>
         <label class="sw"><input type="radio" name="body" value="#2b2d30" checked><span style="background:#2b2d30"></span><span class="sr">Anthracite</span></label>
@@ -170,7 +246,7 @@ footer p{margin:4px 0;opacity:.8}
       </fieldset>
       <fieldset class="swatches">
         <legend>Couleur d'accent</legend>
-        <label class="sw"><input type="radio" name="accent" value="#c8743b" checked><span style="background:#c8743b"></span><span class="sr">Caramel</span></label>
+        <label class="sw"><input type="radio" name="accent" value="#ad5f2b" checked><span style="background:#ad5f2b"></span><span class="sr">Caramel</span></label>
         <label class="sw"><input type="radio" name="accent" value="#d9a441"><span style="background:#d9a441"></span><span class="sr">Miel</span></label>
         <label class="sw"><input type="radio" name="accent" value="#6f9a54"><span style="background:#6f9a54"></span><span class="sr">Feuille</span></label>
         <label class="sw"><input type="radio" name="accent" value="#c0504d"><span style="background:#c0504d"></span><span class="sr">Cerise de café</span></label>
@@ -190,7 +266,7 @@ footer p{margin:4px 0;opacity:.8}
   </div>
 </section>
 
-<section class="paper" id="integrer" aria-labelledby="integrer-t">
+<section id="integrer" aria-labelledby="integrer-t">
   <div class="wrap two">
     <div>
       <h2 class="big" id="integrer-t">Pensé pour tout le monde</h2>
@@ -238,9 +314,66 @@ footer p{margin:4px 0;opacity:.8}
     accent: document.querySelector("input[name=accent]:checked").value,
   });
 
+  // ---------- En haut : la machine (éteinte au départ) et le choix des 14 formes ----------
+  const MACHINES = [
+    ["classique", "Classique", "Espresso"], ["vintage", "Vintage", "À levier"], ["barista", "Barista", "Machine de bar"],
+    ["compacte", "Compacte", "À capsules"], ["automatique", "Automatique", "Avec broyeur"], ["filtre", "Cafetière filtre", "Électrique"],
+    ["dosettes", "Dosettes", "Électrique"], ["distributeur", "Distributeur", "De bureau"], ["percolateur", "Percolateur", "Grande cafetière"],
+    ["moka", "Italienne", "Moka"], ["piston", "Piston", "French press"], ["pourover", "Filtre à la main", "Pour-over"],
+    ["siphon", "Siphon", "À balancier"], ["coldbrew", "Cold brew", "Goutte-à-goutte"],
+  ];
+  const DRINK_NAMES = { espresso: "Espresso", lungo: "Café long", cappuccino: "Cappuccino", latte: "Latte" };
+  const stage = $("#stage"), thumbs = $("#thumbs");
+  let index = -1, inline = null, inlineTimer = 0;
+  thumbs.innerHTML = MACHINES.map(([key, label, kind], i) =>
+    `<button class="thumb" type="button" data-i="${i}" aria-pressed="false">${LithaCoffeeLoader.machinePreview(key)}<b>${label}</b><small>${kind}</small></button>`).join("");
+
+  function render(key, on) {
+    clearTimeout(inlineTimer);
+    if (inline) inline.destroy();
+    stage.textContent = "";
+    stage.classList.toggle("off", !on);
+    const drink = on ? ["espresso", "lungo", "cappuccino", "latte"][index % 4] : "espresso";
+    inline = new LithaCoffeeLoader({
+      machine: key, drink, inline: true, container: stage, closable: false, soundToggle: false, autoClose: false,
+      title: on ? `${DRINK_NAMES[drink]} en préparation` : "Machine éteinte",
+      readyText: `Votre ${DRINK_NAMES[drink].toLowerCase()} est prêt !`,
+      steps: on ? null : [[0, "Choisissez une forme ci-dessous"]],
+      tips: on ? null : false,
+    });
+    inline.show();
+    if (!on) return;
+    const t0 = performance.now();
+    const tick = () => {
+      if (!inline.isOpen || inline.isDone) return;
+      const x = (performance.now() - t0) / 6000;
+      inline.setProgress(Math.min(100, x * 100));
+      if (x < 1) inlineTimer = setTimeout(tick, 120);
+    };
+    inlineTimer = setTimeout(tick, 300);
+  }
+  function choose(i) {
+    index = (i + MACHINES.length) % MACHINES.length;
+    const [key, label, kind] = MACHINES[index];
+    thumbs.querySelectorAll(".thumb").forEach((b, j) => b.setAttribute("aria-pressed", String(j === index)));
+    thumbs.children[index].scrollIntoView({ block: "nearest", inline: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    $("#mname").innerHTML = `<b>${label}</b><span>${kind} · ${index + 1} sur ${MACHINES.length}</span>`;
+    render(key, true);
+  }
+  thumbs.addEventListener("click", (e) => { const b = e.target.closest(".thumb"); if (b) choose(+b.dataset.i); });
+  $("#prev").addEventListener("click", () => choose(index < 0 ? MACHINES.length - 1 : index - 1));
+  $("#next").addEventListener("click", () => choose(index + 1));
+  thumbs.addEventListener("keydown", (e) => {
+    if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+    e.preventDefault(); choose(index + (e.key === "ArrowRight" ? 1 : -1)); thumbs.children[index].focus();
+  });
+  render("classique", false);
+
+  // ---------- Plus bas : le loader en fenêtre, avec la machine choisie en haut ----------
   // Simule un chargement réel : la progression avance par à-coups, comme des requêtes qui arrivent
+  const model = () => (index < 0 ? "classique" : MACHINES[index][0]);
   function brew(options = {}, ms = 5200) {
-    const loader = new LithaCoffeeLoader({ autoClose: false, onDone: () => status("Le café est prêt."), ...options });
+    const loader = new LithaCoffeeLoader({ autoClose: false, machine: model(), onDone: () => status("Le café est prêt."), ...options });
     loader.start(0);
     const t0 = performance.now();
     const tick = () => {
@@ -257,7 +390,7 @@ footer p{margin:4px 0;opacity:.8}
   document.querySelectorAll(".drink").forEach((b) => b.addEventListener("click", () => brew({ drink: b.dataset.drink })));
 
   const tries = {
-    code: () => new LithaCoffeeLoader({ drink: "espresso", tips: false, closable: true }).simulate(6000),
+    code: () => new LithaCoffeeLoader({ drink: "espresso", machine: model(), tips: false, closable: true }).simulate(6000),
     sugar: () => {
       const l = brew({ drink: "lungo", title: "Cliquez sur la machine" }, 9000);
       setTimeout(() => l.addSugar(), 900);
@@ -265,6 +398,10 @@ footer p{margin:4px 0;opacity:.8}
     ready: () => brew({ drink: "latte", autoClose: 2500 }, 1600),
     layers: () => brew({ drink: "cappuccino" }, 6000),
     tips: () => brew({ drink: "lungo", tipInterval: 2200 }, 9000),
+    models: () => {
+      choose(index + 1);
+      window.scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    },
   };
   document.querySelectorAll(".try").forEach((b) => b.addEventListener("click", () => tries[b.dataset.try]()));
 

@@ -93,3 +93,33 @@ test("l'écran de la machine affiche une commande pendant l'extraction", { skip 
   await p.evaluate(() => new LithaCoffeeLoader().start(10));
   assert.match(await p.locator(".litha-code").textContent(), /^\$ /);
 });
+
+test("les 14 modèles de machine s'affichent avec écran, voyant et pourcentage", { skip }, async () => {
+  const p = await page();
+  const models = await p.evaluate(() => LithaCoffeeLoader.machines);
+  assert.deepEqual(models, ["classique", "vintage", "barista", "compacte", "automatique", "filtre", "dosettes", "distributeur", "percolateur", "moka", "piston", "pourover", "siphon", "coldbrew"]);
+  for (const m of models) {
+    const ok = await p.evaluate((m) => {
+      const l = new LithaCoffeeLoader({ machine: m }).start(42);
+      const c = document.querySelector(".litha-card:last-of-type") || document;
+      const r = ["litha-screen", "litha-led", "litha-pct", "litha-code", "litha-machine"].every((k) => document.querySelector(".litha-ov:last-child ." + k));
+      l.destroy();
+      return r;
+    }, m);
+    assert.ok(ok, m);
+  }
+});
+
+test("mode intégré : la machine s'affiche dans la page sans bloquer le clavier", { skip }, async () => {
+  const p = await page();
+  await p.evaluate(() => {
+    const box = document.createElement("div"); box.id = "box"; document.body.append(box);
+    const after = document.createElement("button"); after.id = "after"; after.textContent = "après"; document.body.append(after);
+    new LithaCoffeeLoader({ inline: true, container: box, closable: false, soundToggle: false }).start(30);
+  });
+  assert.equal(await p.locator("#box .litha-ov.litha-inline").count(), 1);
+  assert.equal(await p.locator('#box [role="group"]').count(), 1);
+  assert.equal(await p.evaluate(() => document.activeElement.id), "trigger");
+  await p.keyboard.press("Tab");
+  assert.equal(await p.evaluate(() => document.activeElement.id), "after");
+});

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Litha Coffee Loader – démo</title>
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#f6efe6,#17110d);--ink:light-dark(#24170f,#f3e9dd);--soft:light-dark(#fff,#241a14);--line:light-dark(#e3d6c6,#3a2b21);--acc:#c8743b}
+:root{color-scheme:light dark;--bg:light-dark(#f6efe6,#17110d);--ink:light-dark(#24170f,#f3e9dd);--soft:light-dark(#fff,#241a14);--line:light-dark(#e3d6c6,#3a2b21);--acc:#ad5f2b}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 .band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
@@ -25,8 +25,17 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
 pre{background:#1d1410;color:#f3e9dd;padding:16px;border-radius:12px;overflow-x:auto;font-size:14px}
 .note{font-size:13px;opacity:.75}
 </style>
+<style>
+.lnav{display:flex;flex-wrap:wrap;gap:4px 6px;align-items:center;padding:8px clamp(12px,4vw,40px);background:#2a1910;font:600 14px/1.2 "Avenir Next",Avenir,"Segoe UI",system-ui,sans-serif}
+.lnav b{color:#c98b4f;margin-right:10px;font:700 15px "Iowan Old Style","Palatino Linotype",Georgia,serif}
+.lnav a{color:#f7f0e4;text-decoration:none;padding:8px 12px;border-radius:999px;min-height:36px;display:inline-flex;align-items:center}
+.lnav a:hover{background:rgba(247,240,228,.12)}
+.lnav a[aria-current=page]{background:#f7f0e4;color:#2a1910}
+.lnav a:focus-visible{outline:3px solid #c98b4f;outline-offset:2px}
+</style>
 </head>
 <body>
+<nav class="lnav" aria-label="Pages du projet"><b>Litha Coffee Loader</b><a href="../index.html">Accueil</a><a href="clients.html">Vitrine clients</a><a href="app.html">Application employé / admin</a><a href="index.html" aria-current="page">Démo technique</a></nav>
 <section class="band"><div class="wrap">
   <h1>Faites couler le café, pas les performances.</h1>
   <p class="lead">Démo du paquet <b>litha-coffee-loader</b> : une machine Litha Espresso remplit le verre au rythme du chargement. Quand c'est prêt, on déguste et la fenêtre se ferme.</p>
@@ -36,12 +45,14 @@ pre{background:#1d1410;color:#f3e9dd;padding:16px;border-radius:12px;overflow-x:
       <h2>Réglages</h2>
       <label for="drink">Boisson</label>
       <select id="drink"><option value="espresso">Espresso</option><option value="lungo">Lungo</option><option value="cappuccino" selected>Cappuccino</option><option value="latte">Latte</option></select>
+      <label for="machine">Machine</label>
+      <select id="machine"><optgroup label="Machines à espresso"><option value="classique">Classique (Moderne et sobre)</option><option value="vintage">Vintage (Levier des années 50)</option><option value="barista">Barista (Machine de bar)</option><option value="compacte">Compacte (À capsules)</option><option value="automatique">Automatique (Avec broyeur)</option></optgroup><optgroup label="Machines électriques"><option value="filtre">Cafetière filtre (Réservoir et filtre)</option><option value="dosettes">Dosettes (Machine à dosettes)</option><option value="distributeur">Distributeur (Machine de bureau)</option><option value="percolateur">Percolateur (Grande cafetière inox)</option></optgroup><optgroup label="Méthodes manuelles"><option value="moka">Italienne (Cafetière moka)</option><option value="piston">Piston (French press)</option><option value="pourover">Filtre à la main (Pour-over)</option><option value="siphon">Siphon (Siphon à balancier)</option></optgroup><optgroup label="Cafés du monde"><option value="coldbrew">Cold brew (Tour goutte-à-goutte)</option></optgroup></select>
       <label for="lang">Langue</label>
       <select id="lang"><option value="fr">Français</option><option value="en">English</option></select>
       <label for="dur">Durée simulée : <span id="durv">5</span> s</label>
       <input id="dur" type="range" min="1" max="15" value="5">
       <label for="acc">Couleur d'accent</label>
-      <input id="acc" type="color" value="#c8743b">
+      <input id="acc" type="color" value="#ad5f2b">
       <label><input id="auto" type="checkbox" style="width:auto;min-height:0"> Fermeture automatique 1,5 s après la fin</label>
       <label><input id="snd" type="checkbox" style="width:auto;min-height:0"> Ambiance sonore</label>
       <label><input id="humor" type="checkbox" checked style="width:auto;min-height:0"> Messages humoristiques</label>
@@ -69,6 +80,7 @@ pre{background:#1d1410;color:#f3e9dd;padding:16px;border-radius:12px;overflow-x:
 
   const make = () => new LithaCoffeeLoader({
     drink: $("#drink").value,
+    machine: $("#machine").value,
     lang: $("#lang").value,
     theme: { accent: $("#acc").value },
     autoClose: $("#auto").checked ? 1500 : false,

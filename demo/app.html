@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Litha Café – espace employé et administrateur</title>
+<style>
+:root{
+  --kraft:#e6d8c1;--paper:#f7f0e4;--roast:#3a2216;--roast-2:#4c2d1d;--crema:#c98b4f;--leaf:#46653a;--ink:#2a1910;--line:rgba(42,25,16,.2);--danger:#a3322b;
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
+  --sans:"Avenir Next",Avenir,"Segoe UI",system-ui,-apple-system,sans-serif;
+}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--kraft);color:var(--ink);font:16px/1.55 var(--sans);
+  background-image:radial-gradient(rgba(58,34,22,.05) 1px,transparent 1px);background-size:5px 5px}
+:focus-visible{outline:3px solid var(--leaf);outline-offset:3px;border-radius:6px}
+.wrap{max-width:1080px;margin:0 auto;padding:0 clamp(16px,4vw,40px)}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:20px 0;flex-wrap:wrap}
+.brand{font:700 20px/1.1 var(--serif);text-decoration:none;color:inherit}
+.brand small{display:block;font:500 12px var(--sans);opacity:.7;margin-top:3px}
+.who[hidden]{display:none}
+.who{display:flex;align-items:center;gap:10px;font-size:15px}
+.pill{display:inline-block;padding:3px 12px;border-radius:999px;background:var(--roast);color:var(--paper);font-weight:600;font-size:14px}
+.pill.admin{background:var(--leaf)}
+button{font:inherit;cursor:pointer}
+.btn{min-height:46px;padding:0 22px;border:0;border-radius:999px;background:var(--roast);color:var(--paper);font-weight:600;font-size:16px}
+.btn:hover{background:var(--roast-2)}
+.btn.ghost{background:transparent;color:var(--roast);box-shadow:inset 0 0 0 2px var(--roast)}
+.btn.ghost:hover{background:var(--roast);color:var(--paper)}
+.btn.small{min-height:38px;padding:0 14px;font-size:14px}
+.btn.danger{background:transparent;color:var(--danger);box-shadow:inset 0 0 0 2px var(--danger)}
+.link{background:none;border:0;padding:6px 4px;color:inherit;text-decoration:underline;font-size:15px}
+h1{font:600 clamp(36px,5.6vw,60px)/1.04 var(--serif);margin:0 0 14px;letter-spacing:-.015em;text-wrap:balance}
+h2{font:600 clamp(26px,3.4vw,34px)/1.1 var(--serif);margin:0 0 8px}
+h3{font:600 21px/1.2 var(--serif);margin:0 0 12px}
+.lead{font-size:18px;max-width:52ch;margin:0 0 28px}
+.view[hidden]{display:none}
+main{padding-bottom:64px}
+
+/* Accueil : choix du profil */
+.home{padding:clamp(24px,6vw,64px) 0}
+.roles{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:8px}
+@media (max-width:700px){.roles{grid-template-columns:1fr}}
+.role{display:flex;flex-direction:column;align-items:flex-start;gap:10px;text-align:left;padding:28px;border:0;border-radius:22px;color:var(--paper);min-height:220px}
+.role.user{background:var(--roast)}
+.role.admin{background:var(--leaf)}
+.role .t{font:600 28px/1.1 var(--serif)}
+.role .d{opacity:.85;font-size:15px;max-width:38ch}
+.role ul{margin:4px 0 0;padding-left:18px;font-size:15px;opacity:.9}
+.role .go{margin-top:auto;font-weight:700;color:var(--crema)}
+.role.admin .go{color:#d8e6b8}
+.role:hover{filter:brightness(1.08)}
+
+/* Employé */
+.grid{display:grid;grid-template-columns:1.2fr .8fr;gap:24px;align-items:start}
+@media (max-width:860px){.grid{grid-template-columns:1fr}}
+.menu{background:var(--roast);color:var(--paper);border-radius:22px;padding:26px}
+.menu h2{color:var(--crema);font-style:italic}
+.menu ul{list-style:none;margin:10px 0 0;padding:0}
+.menu li+li{border-top:1px dashed rgba(247,240,228,.22)}
+.drink{width:100%;display:grid;grid-template-columns:1fr auto;gap:2px 14px;align-items:center;padding:14px 4px;background:none;border:0;color:inherit;text-align:left;border-radius:8px}
+.drink .n{font:600 22px/1.2 var(--serif)}
+.drink .s{grid-column:1;font-size:14px;opacity:.72}
+.drink .g{grid-row:1/span 2;grid-column:2;font-weight:600;color:var(--crema)}
+.drink:hover .n{color:var(--crema)}
+.empty{padding:16px 0;opacity:.8}
+.panel{background:var(--paper);border-radius:22px;padding:24px}
+.msel{width:100%;min-height:46px;border:2px solid var(--line);border-radius:10px;padding:0 10px;font:16px var(--sans);background:#fff;color:var(--ink);margin-bottom:6px}
+.models{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:6px 0 4px;padding:0;border:0}
+.models legend{font-weight:600;margin-bottom:8px;padding:0}
+.model{position:relative;display:block}
+.model input{position:absolute;opacity:0;inset:0;cursor:pointer;margin:0}
+.model span{display:flex;flex-direction:column;min-height:56px;padding:8px 12px;border-radius:12px;background:#fff;box-shadow:inset 0 0 0 2px var(--line);font-weight:600;font-size:15px}
+.model small{font-weight:400;font-size:13px;opacity:.75}
+.model input:checked+span{box-shadow:inset 0 0 0 3px var(--ink)}
+.model input:focus-visible+span{outline:3px solid var(--leaf);outline-offset:3px}
+.panel+.panel{margin-top:20px}
+.cols>.panel+.panel{margin-top:0}
+.toggle{display:flex;align-items:center;gap:10px;min-height:44px;font-weight:600}
+.toggle input{width:22px;height:22px;accent-color:var(--leaf)}
+.history{list-style:none;margin:0;padding:0}
+.history li{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}
+.history time{opacity:.7;white-space:nowrap;font-variant-numeric:tabular-nums}
+.muted{opacity:.75;font-size:14px}
+
+/* Administrateur */
+.login{max-width:420px;background:var(--paper);border-radius:22px;padding:28px;margin:24px 0}
+label.f{display:block;font-weight:600;margin:14px 0 6px}
+input[type=text],input[type=password],input[type=number]{width:100%;min-height:46px;border:2px solid var(--line);border-radius:10px;padding:0 12px;font:16px var(--sans);background:#fff;color:var(--ink)}
+.err{color:var(--danger);font-weight:600;min-height:1.5em;margin:8px 0 0}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 20px;border-bottom:2px solid var(--ink)}
+.tab{border:0;background:none;padding:10px 16px;font-weight:600;border-radius:10px 10px 0 0;min-height:44px;color:var(--ink)}
+.tab[aria-selected=true]{background:var(--ink);color:var(--paper)}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+@media (max-width:760px){.cols{grid-template-columns:1fr}}
+.colors{display:flex;gap:18px;flex-wrap:wrap}
+.colors label{display:flex;flex-direction:column;gap:6px;font-weight:600;font-size:14px}
+.colors input{width:72px;height:48px;border:2px solid var(--line);border-radius:10px;padding:2px;background:#fff}
+.msgs{list-style:none;margin:0 0 12px;padding:0}
+.msgs li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.row{display:flex;gap:10px;align-items:center}
+.row input{flex:1}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:22px}
+@media (max-width:600px){.stats{grid-template-columns:1fr}}
+.stat{background:var(--paper);border-radius:18px;padding:18px}
+.stat b{display:block;font:600 36px/1 var(--serif);margin-bottom:6px}
+.bars{list-style:none;margin:0;padding:0}
+.bars li{display:grid;grid-template-columns:110px 1fr 40px;gap:10px;align-items:center;padding:6px 0}
+.bars .b{height:14px;border-radius:7px;background:rgba(42,25,16,.1);overflow:hidden}
+.bars .b i{display:block;height:100%;background:var(--crema);border-radius:inherit}
+.bars span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.confirm{margin-top:12px;padding:14px;border-radius:12px;background:#f3dcd8}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:12px 20px;border-radius:999px;font-weight:600;opacity:0;transition:opacity .2s;pointer-events:none;z-index:10}
+.toast.on{opacity:1}
+@media (prefers-reduced-motion:reduce){.toast{transition:none}}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+</style>
+<style>
+.lnav{display:flex;flex-wrap:wrap;gap:4px 6px;align-items:center;padding:8px clamp(12px,4vw,40px);background:#2a1910;font:600 14px/1.2 "Avenir Next",Avenir,"Segoe UI",system-ui,sans-serif}
+.lnav b{color:#c98b4f;margin-right:10px;font:700 15px "Iowan Old Style","Palatino Linotype",Georgia,serif}
+.lnav a{color:#f7f0e4;text-decoration:none;padding:8px 12px;border-radius:999px;min-height:36px;display:inline-flex;align-items:center}
+.lnav a:hover{background:rgba(247,240,228,.12)}
+.lnav a[aria-current=page]{background:#f7f0e4;color:#2a1910}
+.lnav a:focus-visible{outline:3px solid #c98b4f;outline-offset:2px}
+</style>
+</head>
+<body>
+<nav class="lnav" aria-label="Pages du projet"><b>Litha Coffee Loader</b><a href="../index.html">Accueil</a><a href="clients.html">Vitrine clients</a><a href="app.html" aria-current="page">Application employé / admin</a><a href="index.html">Démo technique</a></nav>
+<div class="wrap">
+  <header>
+    <a class="brand" href="#">Litha Café<small>Espace café de l'entreprise · Litha Espresso Chartres</small></a>
+    <div class="who" id="who" hidden><span>Profil :</span><span class="pill" id="who-pill"></span><button class="link" type="button" id="switch">Changer de profil</button></div>
+  </header>
+
+  <main>
+    <!-- Choix du profil -->
+    <section class="view home" id="v-home" aria-labelledby="home-t">
+      <h1 id="home-t">Qui prend son café aujourd'hui ?</h1>
+      <p class="lead">Choisissez votre profil. Les employés commandent leur boisson ; l'administrateur règle la machine et la carte pour tout le monde.</p>
+      <div class="roles">
+        <button class="role user" type="button" data-go="user">
+          <span class="t">Je suis employé</span>
+          <span class="d">Commandez une boisson et patientez devant la machine.</span>
+          <ul><li>Choisir sa boisson</li><li>Ajouter des sucres</li><li>Voir ses commandes du jour</li></ul>
+          <span class="go">Entrer</span>
+        </button>
+        <button class="role admin" type="button" data-go="admin">
+          <span class="t">Je suis administrateur</span>
+          <span class="d">Réglez le loader aux couleurs de l'entreprise et suivez la consommation.</span>
+          <ul><li>Couleurs, titre et messages</li><li>Boissons proposées et réglages</li><li>Statistiques</li></ul>
+          <span class="go">Se connecter</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Employé -->
+    <section class="view" id="v-user" hidden aria-labelledby="user-t">
+      <h1 id="user-t">Bonjour, que prenez-vous ?</h1>
+      <p class="lead">Pendant la préparation, cliquez sur la machine ou appuyez sur S pour ajouter un sucre.</p>
+      <div class="grid">
+        <div class="menu">
+          <h2>La carte</h2>
+          <ul id="carte"></ul>
+        </div>
+        <div>
+          <div class="panel">
+            <h3>Préférences</h3>
+            <div id="u-models"></div>
+            <label class="toggle"><input type="checkbox" id="u-sound"> Son de la machine</label>
+          </div>
+          <div class="panel">
+            <h3>Mes commandes du jour</h3>
+            <ul class="history" id="u-history"></ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Administrateur : connexion -->
+    <section class="view" id="v-login" hidden aria-labelledby="login-t">
+      <h1 id="login-t">Espace administrateur</h1>
+      <form class="login" id="login-form" novalidate>
+        <label class="f" for="code">Code d'accès</label>
+        <input id="code" type="password" inputmode="numeric" autocomplete="off" aria-describedby="code-help login-err">
+        <p class="muted" id="code-help">Code de la démo : 1234. Sans serveur, ce code n'est pas une vraie protection.</p>
+        <p class="err" id="login-err" role="alert"></p>
+        <button class="btn" type="submit">Se connecter</button>
+      </form>
+    </section>
+
+    <!-- Administrateur : tableau de bord -->
+    <section class="view" id="v-admin" hidden aria-labelledby="admin-t">
+      <h1 id="admin-t">Réglages de la machine</h1>
+      <p class="lead">Chaque modification s'applique immédiatement aux commandes des employés.</p>
+      <div class="tabs" role="tablist" aria-label="Rubriques">
+        <button class="tab" role="tab" id="t-look" aria-controls="p-look" aria-selected="true">Apparence</button>
+        <button class="tab" role="tab" id="t-msg" aria-controls="p-msg" aria-selected="false" tabindex="-1">Messages</button>
+        <button class="tab" role="tab" id="t-menu" aria-controls="p-menu" aria-selected="false" tabindex="-1">Carte et réglages</button>
+        <button class="tab" role="tab" id="t-stats" aria-controls="p-stats" aria-selected="false" tabindex="-1">Statistiques</button>
+      </div>
+
+      <div role="tabpanel" id="p-look" aria-labelledby="t-look">
+        <div class="cols">
+          <div class="panel">
+            <h3>Couleurs</h3>
+            <div class="colors">
+              <label>Machine<input type="color" id="a-body"></label>
+              <label>Accent<input type="color" id="a-accent"></label>
+              <label>Café<input type="color" id="a-coffee"></label>
+            </div>
+          </div>
+          <div class="panel">
+            <h3>Machine par défaut</h3>
+            <p class="muted">Les employés peuvent en choisir une autre pour eux.</p>
+            <div id="a-models"></div>
+          </div>
+          <div class="panel">
+            <h3>Titre pendant la préparation</h3>
+            <input type="text" id="a-title" maxlength="40" aria-label="Titre pendant la préparation">
+            <p><button class="btn" type="button" id="a-preview">Tester le résultat</button></p>
+          </div>
+        </div>
+      </div>
+
+      <div role="tabpanel" id="p-msg" aria-labelledby="t-msg" hidden>
+        <div class="panel">
+          <h3>Messages affichés pendant l'attente</h3>
+          <p class="muted">Anecdotes RSE, humour, informations internes : ils défilent pendant la préparation.</p>
+          <ul class="msgs" id="a-msgs"></ul>
+          <form class="row" id="a-msg-form">
+            <input type="text" id="a-msg" maxlength="90" aria-label="Nouveau message" placeholder="Ex. : Réunion d'équipe à 10 h en salle Chartres">
+            <button class="btn small" type="submit">Ajouter</button>
+          </form>
+          <p><button class="link" type="button" id="a-msg-reset">Revenir aux messages Litha</button></p>
+        </div>
+      </div>
+
+      <div role="tabpanel" id="p-menu" aria-labelledby="t-menu" hidden>
+        <div class="cols">
+          <div class="panel">
+            <h3>Boissons proposées</h3>
+            <div id="a-drinks"></div>
+          </div>
+          <div class="panel">
+            <h3>Réglages</h3>
+            <label class="toggle"><input type="checkbox" id="a-sound"> Son activé par défaut</label>
+            <label class="toggle"><input type="checkbox" id="a-sugar"> Sucre autorisé (clic sur la machine)</label>
+            <label class="toggle"><input type="checkbox" id="a-auto"> Fermer la fenêtre automatiquement</label>
+            <label class="f" for="a-dur">Durée de préparation : <span id="a-dur-v"></span> s</label>
+            <input type="range" id="a-dur" min="2" max="15" step="1" style="width:100%;accent-color:var(--leaf)">
+          </div>
+        </div>
+      </div>
+
+      <div role="tabpanel" id="p-stats" aria-labelledby="t-stats" hidden>
+        <div class="stats">
+          <div class="stat"><b id="s-total">0</b>commandes</div>
+          <div class="stat"><b id="s-fav">–</b>boisson préférée</div>
+          <div class="stat"><b id="s-sugar">0</b>sucres ajoutés</div>
+        </div>
+        <div class="panel">
+          <h3>Commandes par boisson</h3>
+          <ul class="bars" id="s-bars"></ul>
+        </div>
+        <div class="panel">
+          <h3>Données de la démo</h3>
+          <p class="muted">Les commandes et réglages sont enregistrés dans ce navigateur uniquement.</p>
+          <button class="btn danger small" type="button" id="s-reset">Effacer les commandes</button>
+          <div class="confirm" id="s-confirm" hidden>
+            <p style="margin:0 0 10px">Effacer toutes les commandes ? Les réglages sont conservés.</p>
+            <button class="btn small" type="button" id="s-yes">Effacer</button>
+            <button class="btn ghost small" type="button" id="s-no">Annuler</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+<p class="toast" id="toast" role="status"></p>
+
+<script src="../dist/litha-coffee-loader.umd.js"></script>
+<script>
+{
+  const DRINKS = {
+    espresso: { n: "Espresso", s: "Court et intense, une belle crema." },
+    lungo: { n: "Café long", s: "Pour les longues réunions." },
+    cappuccino: { n: "Cappuccino", s: "Café, crema et mousse de lait." },
+    latte: { n: "Latte", s: "Lait chaud, un trait de café, de la mousse." },
+  };
+  const MACHINES = {
+    classique: { n: "Classique", s: "Moderne et sobre", f: "Machines à espresso" },
+    vintage: { n: "Vintage", s: "Levier des années 50", f: "Machines à espresso" },
+    barista: { n: "Barista", s: "Machine de bar", f: "Machines à espresso" },
+    compacte: { n: "Compacte", s: "À capsules", f: "Machines à espresso" },
+    automatique: { n: "Automatique", s: "Avec broyeur", f: "Machines à espresso" },
+    filtre: { n: "Cafetière filtre", s: "Réservoir et filtre", f: "Machines électriques" },
+    dosettes: { n: "Dosettes", s: "Machine à dosettes", f: "Machines électriques" },
+    distributeur: { n: "Distributeur", s: "Machine de bureau", f: "Machines électriques" },
+    percolateur: { n: "Percolateur", s: "Grande cafetière inox", f: "Machines électriques" },
+    moka: { n: "Italienne", s: "Cafetière moka", f: "Méthodes manuelles" },
+    piston: { n: "Piston", s: "French press", f: "Méthodes manuelles" },
+    pourover: { n: "Filtre à la main", s: "Pour-over", f: "Méthodes manuelles" },
+    siphon: { n: "Siphon", s: "Siphon à balancier", f: "Méthodes manuelles" },
+    coldbrew: { n: "Cold brew", s: "Tour goutte-à-goutte", f: "Cafés du monde" },
+  };
+  const DEFAULT_MSGS = [
+    "Nos cafés sont torréfiés avec des granulés de bois.",
+    "Pas de panique : même le serveur fait une pause café.",
+    "Ce café a traversé l'océan à bord d'un voilier-cargo.",
+    "Erreur 404 : sucre introuvable.",
+    "Les producteurs sont rémunérés équitablement.",
+    "Un espresso, c'est un sprint. Un lungo, c'est un marathon.",
+  ];
+  const DEFAULTS = {
+    theme: { body: "#2b2d30", accent: "#ad5f2b", coffee: "#4a2c1a" },
+    title: "Votre café se prépare",
+    messages: DEFAULT_MSGS,
+    drinks: { espresso: true, lungo: true, cappuccino: true, latte: true },
+    sound: false, sugar: true, autoClose: false, duration: 6, machine: "classique",
+  };
+  const KEY = "litha-cafe-demo";
+  const ADMIN_CODE = "1234";
+
+  // Stockage dans le navigateur (peut être indisponible : on garde alors tout en mémoire)
+  const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } };
+  const saved = load();
+  const state = {
+    settings: { ...DEFAULTS, ...(saved.settings || {}), theme: { ...DEFAULTS.theme, ...((saved.settings || {}).theme || {}) },
+      drinks: { ...DEFAULTS.drinks, ...((saved.settings || {}).drinks || {}) } },
+    orders: Array.isArray(saved.orders) ? saved.orders : [],
+    userSound: saved.userSound ?? null,
+    userMachine: saved.userMachine ?? null,
+    admin: false,
+  };
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ settings: state.settings, orders: state.orders, userSound: state.userSound, userMachine: state.userMachine })); } catch {} };
+
+  const $ = (s) => document.querySelector(s);
+  const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  let toastTimer;
+  const toast = (t) => { const el = $("#toast"); el.textContent = t; el.classList.add("on"); clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove("on"), 2200); };
+
+  // ---------- Loader : construit à partir des réglages de l'administrateur ----------
+  function brew(drink, { record = true } = {}) {
+    const s = state.settings;
+    const sound = state.userSound ?? s.sound;
+    let order = null; // commande enregistrée quand le café est prêt
+    const loader = new LithaCoffeeLoader({
+      drink, machine: state.userMachine || s.machine, theme: s.theme, title: s.title || null,
+      tips: s.messages.length ? s.messages : false,
+      sound, sugar: s.sugar, autoClose: s.autoClose ? 1800 : false,
+      // un sucre ajouté après la fin met à jour la commande déjà servie
+      onSugar: (n) => { if (order) { order.sugar = n; save(); renderHistory(); renderStats(); } },
+      onDone: (l) => {
+        if (!record) return;
+        order = { drink, sugar: l.sugar, at: Date.now() };
+        state.orders.push(order);
+        save(); renderHistory(); renderStats();
+        toast(DRINKS[drink].n + " servi" + (l.sugar ? " avec " + l.sugar + " sucre" + (l.sugar > 1 ? "s" : "") : "") + ".");
+      },
+    });
+    loader.start(0);
+    const ms = s.duration * 1000, t0 = performance.now();
+    const tick = () => {
+      if (!loader.isOpen || loader.isDone) return;
+      const x = (performance.now() - t0) / ms;
+      loader.setProgress(Math.min(100, x * 100 + Math.sin(x * 9) * 3));
+      if (x < 1) setTimeout(tick, 140 + Math.random() * 140);
+    };
+    setTimeout(tick, 250);
+  }
+
+  // ---------- Navigation ----------
+  const views = ["home", "user", "login", "admin"];
+  function route() {
+    let v = location.hash.slice(1) || "home";
+    if (v === "admin" && !state.admin) v = "login";
+    if (!views.includes(v)) v = "home";
+    for (const name of views) $("#v-" + name).hidden = name !== v;
+    const who = v === "user" ? "Employé" : (v === "admin" || v === "login") ? "Administrateur" : "";
+    $("#who").hidden = !who;
+    $("#who-pill").textContent = who;
+    $("#who-pill").className = "pill" + (who === "Administrateur" ? " admin" : "");
+    if (v === "user") renderUser();
+    if (v === "admin") renderAdmin();
+    if (v === "login") setTimeout(() => $("#code").focus(), 0);
+    const h = $("#v-" + v + " h1"); if (h && v !== "home") { h.tabIndex = -1; h.focus({ preventScroll: true }); }
+    window.scrollTo(0, 0);
+  }
+  document.querySelectorAll("[data-go]").forEach((b) => b.addEventListener("click", () => { location.hash = b.dataset.go; }));
+  $("#switch").addEventListener("click", () => { state.admin = false; location.hash = "home"; });
+  window.addEventListener("hashchange", route);
+
+  const modelsHTML = (name, current, label) => {
+    const fams = [...new Set(Object.values(MACHINES).map((m) => m.f))];
+    return `<label class="f" for="${name}">${label}</label><select id="${name}" name="${name}" class="msel">` +
+      fams.map((f) => `<optgroup label="${f}">` + Object.keys(MACHINES).filter((k) => MACHINES[k].f === f)
+        .map((k) => `<option value="${k}" ${k === current ? "selected" : ""}>${MACHINES[k].n} (${MACHINES[k].s})</option>`).join("") + `</optgroup>`).join("") + `</select>`;
+  };
+
+  // ---------- Employé ----------
+  function renderUser() {
+    const on = Object.keys(DRINKS).filter((k) => state.settings.drinks[k]);
+    $("#carte").innerHTML = on.length
+      ? on.map((k) => `<li><button class="drink" type="button" data-drink="${k}"><span class="n">${DRINKS[k].n}</span><span class="s">${DRINKS[k].s}</span><span class="g">Commander</span></button></li>`).join("")
+      : `<li class="empty">Aucune boisson n'est proposée pour le moment. L'administrateur peut en activer dans « Carte et réglages ».</li>`;
+    $("#u-sound").checked = state.userSound ?? state.settings.sound;
+    $("#u-models").innerHTML = modelsHTML("u-machine", state.userMachine || state.settings.machine, "Ma machine");
+    renderHistory();
+  }
+  $("#carte").addEventListener("click", (e) => { const b = e.target.closest("[data-drink]"); if (b) brew(b.dataset.drink); });
+  $("#u-sound").addEventListener("change", (e) => { state.userSound = e.target.checked; save(); });
+  $("#u-models").addEventListener("change", (e) => {
+    if (e.target.name !== "u-machine") return;
+    state.userMachine = e.target.value; save();
+    toast("Machine " + MACHINES[e.target.value].n + " choisie.");
+  });
+
+  const today = (t) => new Date(t).toDateString() === new Date().toDateString();
+  const hhmm = (t) => new Date(t).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+  function renderHistory() {
+    const list = state.orders.filter((o) => today(o.at)).reverse();
+    $("#u-history").innerHTML = list.length
+      ? list.map((o) => `<li><span>${DRINKS[o.drink].n}${o.sugar ? " · " + o.sugar + " sucre" + (o.sugar > 1 ? "s" : "") : ""}</span><time>${hhmm(o.at)}</time></li>`).join("")
+      : `<li class="empty" style="border:0">Pas encore de café aujourd'hui. Choisissez une boisson dans la carte.</li>`;
+  }
+
+  // ---------- Administrateur : connexion ----------
+  $("#login-form").addEventListener("submit", (e) => {
+    e.preventDefault();
+    if ($("#code").value.trim() === ADMIN_CODE) { state.admin = true; $("#code").value = ""; $("#login-err").textContent = ""; location.hash = "admin"; route(); }
+    else { $("#login-err").textContent = "Code incorrect. Le code de la démo est 1234."; $("#code").select(); }
+  });
+
+  // ---------- Administrateur : onglets ----------
+  const tabs = [...document.querySelectorAll(".tab")];
+  function selectTab(tab) {
+    for (const t of tabs) {
+      const on = t === tab;
+      t.setAttribute("aria-selected", on); t.tabIndex = on ? 0 : -1;
+      $("#" + t.getAttribute("aria-controls")).hidden = !on;
+    }
+    tab.focus();
+    if (tab.id === "t-stats") renderStats();
+  }
+  tabs.forEach((t, i) => {
+    t.addEventListener("click", () => selectTab(t));
+    t.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowRight" || e.key === "ArrowLeft") { e.preventDefault(); selectTab(tabs[(i + (e.key === "ArrowRight" ? 1 : -1) + tabs.length) % tabs.length]); }
+    });
+  });
+
+  // ---------- Administrateur : réglages ----------
+  const S = () => state.settings;
+  const changed = (msg) => { save(); if (msg) toast(msg); };
+  function renderAdmin() {
+    $("#a-body").value = S().theme.body; $("#a-accent").value = S().theme.accent; $("#a-coffee").value = S().theme.coffee;
+    $("#a-title").value = S().title;
+    $("#a-models").innerHTML = modelsHTML("a-machine", S().machine, "Machine par défaut");
+    $("#a-sound").checked = S().sound; $("#a-sugar").checked = S().sugar; $("#a-auto").checked = S().autoClose;
+    $("#a-dur").value = S().duration; $("#a-dur-v").textContent = S().duration;
+    $("#a-drinks").innerHTML = Object.keys(DRINKS).map((k) => `<label class="toggle"><input type="checkbox" data-d="${k}" ${S().drinks[k] ? "checked" : ""}> ${DRINKS[k].n}</label>`).join("");
+    renderMsgs(); renderStats();
+  }
+  for (const k of ["body", "accent", "coffee"]) $("#a-" + k).addEventListener("change", (e) => { S().theme[k] = e.target.value; changed("Couleur enregistrée."); });
+  $("#a-title").addEventListener("change", (e) => { S().title = e.target.value.trim() || DEFAULTS.title; changed("Titre enregistré."); });
+  $("#a-models").addEventListener("change", (e) => {
+    if (e.target.name !== "a-machine") return;
+    S().machine = e.target.value; changed("Machine par défaut : " + MACHINES[e.target.value].n + ".");
+  });
+  $("#a-preview").addEventListener("click", () => {
+    const keep = state.userMachine; state.userMachine = null; // l'aperçu admin montre la machine par défaut
+    brew("cappuccino", { record: false }); state.userMachine = keep;
+  });
+  $("#a-sound").addEventListener("change", (e) => { S().sound = e.target.checked; changed("Réglage enregistré."); });
+  $("#a-sugar").addEventListener("change", (e) => { S().sugar = e.target.checked; changed("Réglage enregistré."); });
+  $("#a-auto").addEventListener("change", (e) => { S().autoClose = e.target.checked; changed("Réglage enregistré."); });
+  $("#a-dur").addEventListener("input", (e) => { S().duration = +e.target.value; $("#a-dur-v").textContent = e.target.value; });
+  $("#a-dur").addEventListener("change", () => changed("Durée enregistrée."));
+  $("#a-drinks").addEventListener("change", (e) => { const k = e.target.dataset.d; if (k) { S().drinks[k] = e.target.checked; changed(DRINKS[k].n + (e.target.checked ? " ajouté à la carte." : " retiré de la carte.")); } });
+
+  function renderMsgs() {
+    const m = S().messages;
+    $("#a-msgs").innerHTML = m.length
+      ? m.map((t, i) => `<li><span>${esc(t)}</span><button class="btn danger small" type="button" data-del="${i}" aria-label="Supprimer : ${esc(t)}">Supprimer</button></li>`).join("")
+      : `<li class="empty">Aucun message : la fenêtre n'affichera que les étapes de préparation.</li>`;
+  }
+  $("#a-msgs").addEventListener("click", (e) => { const b = e.target.closest("[data-del]"); if (b) { S().messages.splice(+b.dataset.del, 1); changed("Message supprimé."); renderMsgs(); } });
+  $("#a-msg-form").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const t = $("#a-msg").value.trim();
+    if (!t) { $("#a-msg").focus(); return; }
+    S().messages = [...S().messages, t]; $("#a-msg").value = ""; changed("Message ajouté."); renderMsgs();
+  });
+  $("#a-msg-reset").addEventListener("click", () => { S().messages = DEFAULT_MSGS.slice(); changed("Messages Litha rétablis."); renderMsgs(); });
+
+  // ---------- Administrateur : statistiques ----------
+  function renderStats() {
+    const o = state.orders;
+    const by = Object.fromEntries(Object.keys(DRINKS).map((k) => [k, 0]));
+    let sugar = 0;
+    for (const x of o) { by[x.drink] = (by[x.drink] || 0) + 1; sugar += x.sugar || 0; }
+    const max = Math.max(1, ...Object.values(by));
+    const fav = o.length ? Object.keys(by).sort((a, b) => by[b] - by[a])[0] : null;
+    $("#s-total").textContent = o.length;
+    $("#s-fav").textContent = fav ? DRINKS[fav].n : "–";
+    $("#s-sugar").textContent = sugar;
+    $("#s-bars").innerHTML = Object.keys(DRINKS).map((k) => `<li><span>${DRINKS[k].n}</span><span class="b"><i style="width:${(by[k] / max) * 100}%"></i></span><span>${by[k]}</span></li>`).join("");
+  }
+  $("#s-reset").addEventListener("click", () => { $("#s-confirm").hidden = false; $("#s-yes").focus(); });
+  $("#s-no").addEventListener("click", () => { $("#s-confirm").hidden = true; $("#s-reset").focus(); });
+  $("#s-yes").addEventListener("click", () => { state.orders = []; save(); renderStats(); renderHistory(); $("#s-confirm").hidden = true; toast("Commandes effacées."); });
+
+  route();
+}
+</script>
+</body>
+</html>

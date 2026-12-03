@@ -5,6 +5,14 @@
     "access": "public"
   },
   "description": "Un loader en forme de machine à café Litha Espresso : une popup où le café coule pendant le chargement. Zéro dépendance.",
+  "homepage": "https://medleminemoustapha63-tech.github.io/nuitInfo/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/medleminemoustapha63-tech/nuitInfo.git"
+  },
+  "bugs": {
+    "url": "https://github.com/medleminemoustapha63-tech/nuitInfo/issues"
+  },
   "type": "module",
   "main": "./dist/litha-coffee-loader.cjs",
   "module": "./src/index.js",

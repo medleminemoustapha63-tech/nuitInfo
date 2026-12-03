@@ -1,4 +1,5 @@
 export type Drink = "espresso" | "lungo" | "cappuccino" | "latte";
+export type Machine = "classique" | "vintage" | "barista" | "compacte" | "automatique" | "filtre" | "dosettes" | "distributeur" | "percolateur" | "moka" | "piston" | "pourover" | "siphon" | "coldbrew";
 
 export interface LithaTheme {
   body?: string;
@@ -13,6 +14,8 @@ export interface LithaTheme {
 
 export interface LithaOptions {
   drink?: Drink;
+  /** Modèle de machine (défaut : "classique"). */
+  machine?: Machine;
   lang?: "fr" | "en";
   title?: string | null;
   readyText?: string | null;
@@ -37,6 +40,8 @@ export interface LithaOptions {
   closable?: boolean | "done";
   autoClose?: false | number;
   container?: HTMLElement | null;
+  /** Affiche la machine dans la page (dans container) au lieu d'une fenêtre modale. */
+  inline?: boolean;
   theme?: LithaTheme;
   onDone?: ((loader: LithaLoader) => void) | null;
   onError?: ((loader: LithaLoader) => void) | null;
@@ -72,4 +77,7 @@ export declare class LithaLoader {
 
 export declare function defineElement(tag?: string): void;
 export declare const drinks: Drink[];
+export declare const machines: Machine[];
+/** Aperçu statique d'une machine, en texte SVG (pour une vignette). */
+export declare function machinePreview(machine?: Machine, theme?: LithaTheme): string;
 export default LithaLoader;
