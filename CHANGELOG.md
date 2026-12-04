@@ -3,6 +3,8 @@
 ## 1.2.0
 
 - **Le café révèle le site** : option `reveal: "flood"`. À la fin, une vague de café recouvre l'écran, la fenêtre disparaît dessous, puis le café se retire et découvre la page. Par défaut avec `page()`. Fondu simple si `prefers-reduced-motion`.
+- **Page de documentation** (`demo/documentation.html`) : installation, chargement de page, suivi de tâches, vague et empreinte, 14 machines, couleurs, React/Vue/Angular/Web Component, toutes les options et méthodes, publication et problèmes fréquents, avec des exemples à essayer.
+- `machinePreview()` fonctionne seul, sans loader ouvert auparavant.
 - **Compteur d'empreinte écologique** : option `eco` (par défaut). Octets réellement reçus (`fetch()`, `page()`, `addBytes()`) et CO₂ estimé selon le Sustainable Web Design Model v4. Nouvelles API : `addBytes()`, `footprint`, `co2FromBytes()`, `SWD`.
 
 - Aux couleurs de Litha Espresso par défaut : vert du logo `#165C2E`, ocre `#C5831A`, crème `#FEF6EC`, police Poppins si elle est disponible.

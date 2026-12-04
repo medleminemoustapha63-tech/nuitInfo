@@ -1290,6 +1290,7 @@ const drinks = Object.keys(DRINKS);
 function machinePreview(machine = "classique", theme = {}) {
 const colors = { body: "#165c2e", accent: "#165c2e", glow: "#c5831a", coffee: "#4a2c1a", crema: "#c98b4f", foam: "#efe1cf", milk: "#e2c7a6", ink: "#000a0a", ...theme };
 const vars = Object.entries(colors).map(([k, v]) => `--litha-${k}:${v}`).join(";");
+if (typeof document !== "undefined") injectStyle(document); // l'aperçu est utilisable seul
 return machineSVG("lithap" + ++uid, "espresso", machine).replace('<svg class="litha-svg"', `<svg class="litha-svg" style="${vars}"`);
 }
 const machines = Object.keys(MACHINES);

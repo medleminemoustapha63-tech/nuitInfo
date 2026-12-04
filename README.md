@@ -263,7 +263,7 @@ npm start        # puis http://localhost:3000
 npm run build   # génère dist/litha-coffee-loader.umd.js
 ```
 
-Ouvrez ensuite `index.html` à la racine du projet (double-clic) : un menu relie toutes les pages, à savoir `demo/app.html` (application), `demo/clients.html` (vitrine pour les clients Litha) et `demo/index.html` (démo technique).
+Ouvrez ensuite `index.html` à la racine du projet (double-clic) : un menu relie toutes les pages, à savoir `demo/app.html` (application), `demo/clients.html` (vitrine pour les clients Litha), `demo/index.html` (démo technique), `demo/chargement.html` (chargement de page) et `demo/documentation.html` (documentation complète avec exemples à essayer).
 
 ### Application de démonstration : `demo/app.html`
 

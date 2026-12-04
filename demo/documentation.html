@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Documentation – Litha Coffee Loader</title>
+<meta name="description" content="Installer et utiliser Litha Coffee Loader : npm, balise script, chargement de page, React, Vue, Angular, options et méthodes.">
+<script src="../dist/litha-coffee-loader.umd.js"></script>
+<style>
+:root{--cream:#fef6ec;--paper:#fffaf3;--green:#165c2e;--green-d:#0f4421;--ochre:#c5831a;--ink:#000a0a;--sand:#e8cbae;--line:rgba(0,10,10,.12)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:16px}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--cream);color:var(--ink);font:16px/1.6 Poppins,"Avenir Next","Segoe UI",system-ui,sans-serif}
+a{color:var(--green);text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--ochre);outline-offset:3px;border-radius:6px}
+.skip{position:absolute;left:-999px;top:8px;background:var(--ink);color:#fff;padding:10px 14px;border-radius:8px;z-index:5}
+.skip:focus{left:8px}
+.hero{padding:clamp(32px,6vw,64px) clamp(16px,4vw,40px) 28px;max-width:1240px;margin:0 auto}
+.hero h1{font:700 clamp(34px,5vw,54px)/1.05 Poppins,"Avenir Next",system-ui,sans-serif;margin:0 0 14px;color:var(--green);letter-spacing:-.01em}
+.hero p{font-size:18px;max-width:62ch;margin:0 0 22px}
+.quick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;list-style:none;margin:0;padding:0;counter-reset:q}
+.quick li{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:16px 18px;counter-increment:q}
+.quick li::before{content:counter(q);display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--green);color:#fff;font-weight:700;font-size:14px;margin-bottom:8px}
+.quick b{display:block;margin-bottom:4px}
+.quick code{font-size:13px}
+.layout{display:grid;grid-template-columns:230px minmax(0,1fr);gap:clamp(24px,4vw,56px);max-width:1240px;margin:0 auto;padding:12px clamp(16px,4vw,40px) 80px}
+.toc{position:sticky;top:16px;align-self:start;max-height:calc(100vh - 32px);overflow:auto;font-size:14.5px}
+.toc p{font-weight:700;margin:0 0 8px;color:var(--green)}
+.toc ol{list-style:none;margin:0;padding:0;border-left:2px solid var(--line)}
+.toc a{display:block;padding:6px 12px;margin-left:-2px;border-left:2px solid transparent;color:inherit;text-decoration:none}
+.toc a:hover{color:var(--green)}
+.toc a[aria-current=true]{border-left-color:var(--green);color:var(--green);font-weight:600}
+main{max-width:780px}
+section{padding:8px 0 28px;border-bottom:1px solid var(--line);margin-bottom:28px}
+section:last-child{border-bottom:0}
+h2{font:700 28px/1.2 Poppins,"Avenir Next",system-ui,sans-serif;color:var(--green);margin:0 0 12px}
+h3{font-size:17px;margin:24px 0 8px}
+p{margin:0 0 14px;max-width:70ch}
+:not(pre)>code{background:rgba(22,92,46,.09);padding:1px 6px;border-radius:6px;font:14px ui-monospace,Consolas,"Cascadia Mono",monospace;overflow-wrap:anywhere}
+.code{background:var(--ink);border-radius:14px;margin:0 0 16px;overflow:hidden}
+.code-bar{display:flex;justify-content:space-between;align-items:center;padding:6px 8px 6px 16px;background:#1d1510;color:#cdb59a;font-size:13px}
+.copy{min-height:34px;padding:0 14px;border-radius:999px;border:1px solid #5a4636;background:transparent;color:#f1e3cf;font:600 13px Poppins,system-ui,sans-serif;cursor:pointer}
+.copy:hover{background:#2e231b}
+pre{margin:0;padding:14px 16px 16px;overflow-x:auto;color:#f1e3cf;font:14px/1.6 ui-monospace,Consolas,"Cascadia Mono",monospace;tab-size:2}
+.try{min-height:44px;padding:0 20px;border-radius:999px;border:2px solid var(--green);background:var(--green);color:#fff;font:600 15px Poppins,system-ui,sans-serif;cursor:pointer;margin:0 8px 14px 0}
+.try:hover{background:var(--green-d);border-color:var(--green-d)}
+.drinks .try{background:transparent;color:var(--green)}
+.drinks .try:hover{background:var(--green);color:#fff}
+.tbl{overflow-x:auto;margin:0 0 16px;border:1px solid var(--line);border-radius:14px;background:var(--paper)}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{text-align:left;vertical-align:top;padding:10px 14px;border-bottom:1px solid var(--line)}
+th{background:rgba(22,92,46,.07);font-weight:600}
+tr:last-child td{border-bottom:0}
+td:first-child{white-space:nowrap}
+td:first-child code{overflow-wrap:normal}
+.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:10px;margin:0 0 16px}
+.gallery button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 8px 10px;border:1px solid var(--line);border-radius:14px;background:var(--paper);font:600 13px/1.25 Poppins,system-ui,sans-serif;color:var(--ink);cursor:pointer}
+.gallery button:hover{border-color:var(--green)}
+.gallery svg{width:72px;height:auto;pointer-events:none}
+.gallery small{font-weight:400;opacity:.7}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
+.tabs button{min-height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--paper);font:600 14px Poppins,system-ui,sans-serif;color:var(--ink);cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--green);border-color:var(--green);color:#fff}
+.checks{padding-left:20px;margin:0}
+.checks li{margin-bottom:6px}
+.checks li::marker{color:var(--green)}
+@media (max-width:900px){
+  .layout{grid-template-columns:1fr}
+  .toc{position:static;max-height:none;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:14px}
+  .toc ol{columns:2;border-left:0}
+  .toc a{border-left:0;padding:4px 0}
+  .quick{grid-template-columns:1fr}
+}
+@media (max-width:480px){.toc ol{columns:1} table{min-width:520px}}
+</style>
+<style>
+.lnav{display:flex;flex-wrap:wrap;gap:4px 6px;align-items:center;padding:8px clamp(12px,4vw,40px);background:#2a1910;font:600 14px/1.2 "Avenir Next",Avenir,"Segoe UI",system-ui,sans-serif}
+.lnav b{color:#c98b4f;margin-right:10px;font:700 15px "Iowan Old Style","Palatino Linotype",Georgia,serif}
+.lnav a{color:#f7f0e4;text-decoration:none;padding:8px 12px;border-radius:999px;min-height:36px;display:inline-flex;align-items:center}
+.lnav a:hover{background:rgba(247,240,228,.12)}
+.lnav a[aria-current=page]{background:#f7f0e4;color:#2a1910}
+.lnav a:focus-visible{outline:3px solid #c98b4f;outline-offset:2px}
+</style>
+</head>
+<body>
+<a class="skip" href="#contenu">Aller au contenu</a>
+<nav class="lnav" aria-label="Pages du projet"><b>Litha Coffee Loader</b><a href="../index.html">Accueil</a><a href="clients.html">Vitrine clients</a><a href="app.html">Application employé / admin</a><a href="index.html">Démo technique</a><a href="chargement.html">Chargement de page</a><a href="documentation.html" aria-current="page">Documentation</a></nav>
+<header class="hero">
+  <h1>Documentation</h1>
+  <p>Tout pour installer le loader, le brancher sur un vrai chargement et l'adapter à votre site. Chaque bouton « Essayer » lance l'exemple dans cette page.</p>
+  <ol class="quick" aria-label="Démarrage rapide">
+    <li><b>Installer</b><code>npm install @hamewi/litha-coffee-loader</code></li>
+    <li><b>Créer le loader</b><code>const loader = new LithaLoader()</code></li>
+    <li><b>Suivre le chargement</b><code>await loader.fetch("/api/produits")</code></li>
+  </ol>
+</header>
+<div class="layout">
+  <nav class="toc" aria-label="Sommaire"><p>Sommaire</p><ol><li><a href="#installation">Installation</a></li><li><a href="#premier-cafe">Premier café en 4 lignes</a></li><li><a href="#chargement-page">Pendant le chargement d'un site</a></li><li><a href="#suivre">Suivre une vraie tâche</a></li><li><a href="#fin-empreinte">La vague et l'empreinte carbone</a></li><li><a href="#machines">Machines et boissons</a></li><li><a href="#personnaliser">Couleurs, textes et son</a></li><li><a href="#frameworks">React, Vue, Angular, Web Component</a></li><li><a href="#options">Toutes les options</a></li><li><a href="#methodes">Toutes les méthodes</a></li><li><a href="#accessibilite">Accessibilité</a></li><li><a href="#node">Exemple avec Node.js</a></li><li><a href="#developper">Développer, tester, publier</a></li><li><a href="#problemes">Problèmes fréquents</a></li></ol></nav>
+  <main id="contenu"><section id="installation" aria-labelledby="installation-t"><h2 id="installation-t">Installation</h2>
+<p>Le paquet n'a aucune dépendance. Choisissez la méthode qui correspond à votre projet.</p>
+<h3>Avec npm (projet JavaScript, React, Vue, Angular, Node.js)</h3>
+<div class="code"><div class="code-bar"><span>Terminal</span><button type="button" class="copy">Copier</button></div><pre><code>npm install @hamewi/litha-coffee-loader</code></pre></div>
+<div class="code"><div class="code-bar"><span>JavaScript</span><button type="button" class="copy">Copier</button></div><pre><code>import LithaLoader from &quot;@hamewi/litha-coffee-loader&quot;;</code></pre></div>
+<h3>Sans installation (balise script)</h3>
+<p>Le fichier est servi par un CDN. Le loader est alors disponible sous le nom <code>LithaCoffeeLoader</code>.</p>
+<div class="code"><div class="code-bar"><span>HTML</span><button type="button" class="copy">Copier</button></div><pre><code>&lt;script src=&quot;https://unpkg.com/@hamewi/litha-coffee-loader&quot;&gt;&lt;/script&gt;
+&lt;script&gt;
+  const loader = new LithaCoffeeLoader({ drink: &quot;latte&quot; });
+&lt;/script&gt;</code></pre></div>
+<h3>Avec le fichier téléchargé</h3>
+<p>Copiez <code>dist/litha-coffee-loader.umd.js</code> dans votre site, puis ajoutez-le avec une balise <code>&lt;script src=&quot;…&quot;&gt;</code>. Il fonctionne même en ouvrant la page directement depuis le disque.</p>
+</section><section id="premier-cafe" aria-labelledby="premier-cafe-t"><h2 id="premier-cafe-t">Premier café en 4 lignes</h2>
+<p>Ouvrez la fenêtre, faites monter le café, puis annoncez qu'il est prêt.</p>
+<div class="code"><div class="code-bar"><span>JavaScript</span><button type="button" class="copy">Copier</button></div><pre><code>const loader = new LithaLoader({ drink: &quot;cappuccino&quot;, machine: &quot;vintage&quot; });
+loader.show();          // fenêtre ouverte, verre vide
+loader.setProgress(40); // le café monte (0 à 100)
+loader.done();          // café prêt, bouton « Déguster »</code></pre></div>
+<button type="button" class="try" data-try="first">Essayer</button>
+<p>Pour une durée inconnue, <code>loader.start()</code> fait avancer la jauge toute seule, de plus en plus lentement, jusqu'à <code>done()</code>. <code>loader.stop()</code> ferme la fenêtre.</p>
+</section><section id="chargement-page" aria-labelledby="chargement-page-t"><h2 id="chargement-page-t">Pendant le chargement d'un site</h2>
+<p>Une seule ligne dans le <code>&lt;head&gt;</code> : la machine s'affiche pendant le chargement de la page. Sa progression suit les fichiers réellement reçus (images, scripts, styles, vidéos). À la fin, le café se retire et révèle le site.</p>
+<div class="code"><div class="code-bar"><span>HTML</span><button type="button" class="copy">Copier</button></div><pre><code>&lt;script src=&quot;https://unpkg.com/@hamewi/litha-coffee-loader&quot;
+        data-litha-page data-machine=&quot;automatique&quot;&gt;&lt;/script&gt;</code></pre></div>
+<div class="tbl"><table><thead><tr><th scope="col">Attribut</th><th scope="col">Rôle</th></tr></thead><tbody><tr><td><code>data-machine</code></td><td>Machine affichée (voir la liste plus bas)</td></tr><tr><td><code>data-drink</code></td><td>Boisson préparée</td></tr><tr><td><code>data-lang</code></td><td><code>fr</code> ou <code>en</code></td></tr><tr><td><code>data-delay</code></td><td>Délai avant affichage en ms (300 par défaut) : rien ne s'affiche si la page est rapide</td></tr><tr><td><code>data-min</code></td><td>Durée minimale d'affichage en ms, utile pour une démonstration</td></tr><tr><td><code>data-reveal</code></td><td><code>&quot;fade&quot;</code> pour un simple fondu au lieu de la vague</td></tr><tr><td><code>data-eco</code></td><td><code>&quot;false&quot;</code> pour masquer le compteur d'empreinte</td></tr></tbody></table></div>
+<p>En JavaScript : <code>LithaLoader.page({ machine: &quot;automatique&quot; })</code>. <a href="chargement.html">Voir la page de démonstration</a>.</p>
+</section><section id="suivre" aria-labelledby="suivre-t"><h2 id="suivre-t">Suivre une vraie tâche</h2>
+<p>Le loader peut suivre le vrai travail de votre application au lieu d'une animation inventée.</p>
+<h3>Une ou plusieurs promesses</h3>
+<div class="code"><div class="code-bar"><span>JavaScript</span><button type="button" class="copy">Copier</button></div><pre><code>// une promesse : le café se termine quand elle est résolue
+await new LithaLoader().track(chargerDonnees(), 3000); // 3000 = durée estimée
+
+// plusieurs promesses : le verre monte à chaque promesse terminée
+await new LithaLoader().track([api(&quot;/a&quot;), api(&quot;/b&quot;), api(&quot;/c&quot;)]);</code></pre></div>
+<button type="button" class="try" data-try="track">Essayer</button>
+<h3>Un téléchargement, octet par octet</h3>
+<div class="code"><div class="code-bar"><span>JavaScript</span><button type="button" class="copy">Copier</button></div><pre><code>const res = await new LithaLoader({ drink: &quot;latte&quot; }).fetch(&quot;/api/produits&quot;);
+const produits = await res.json();</code></pre></div>
+<p><code>fetch()</code> lit la réponse au fil de l'eau et remplit le verre selon les octets reçus (en-tête <code>Content-Length</code>). Sans cet en-tête, la jauge avance seule.</p>
+<h3>Quand ça échoue</h3>
+<div class="code"><div class="code-bar"><span>JavaScript</span><button type="button" class="copy">Copier</button></div><pre><code>loader.fail(&quot;Le serveur ne répond pas&quot;);</code></pre></div>
+<p>La fenêtre affiche un message d'échec et se ferme toujours (bouton, croix, Échap). Avec <code>track()</code>, une promesse rejetée déclenche l'échec automatiquement. Avec <code>fetch()</code>, un réseau coupé aussi ; une réponse 404 ou 500 est renvoyée telle quelle (vérifiez <code>res.ok</code>).</p>
+<button type="button" class="try" data-try="fail">Essayer</button>
+</section><section id="fin-empreinte" aria-labelledby="fin-empreinte-t"><h2 id="fin-empreinte-t">La vague et l'empreinte carbone</h2>
+<h3>Le café révèle le site</h3>
+<p>Avec <code>reveal: &quot;flood&quot;</code>, à la fin, une vague de café recouvre l'écran, la fenêtre disparaît dessous, puis le café se retire et découvre la page. Elle est activée par défaut avec <code>page()</code>. Si l'utilisateur a demandé moins d'animations, un simple fondu la remplace.</p>
+<div class="code"><div class="code-bar"><span>JavaScript</span><button type="button" class="copy">Copier</button></div><pre><code>new LithaLoader({ reveal: &quot;flood&quot;, autoClose: 900 })</code></pre></div>
+<button type="button" class="try" data-try="flood">Essayer</button>
+<h3>Le compteur d'empreinte</h3>
+<p>Sous le verre, le loader affiche les données reçues et le CO₂ estimé, par exemple « 1,9 Mo reçus · ≈ 0,28 g CO₂e ». Les octets sont mesurés par <code>fetch()</code>, par <code>page()</code>, ou ajoutés avec <code>addBytes()</code>. Rien ne s'affiche tant qu'aucun octet n'est mesuré.</p>
+<p>Le calcul suit le <a href="https://sustainablewebdesign.org/estimating-digital-emissions/">Sustainable Web Design Model v4</a> : 0,3 kWh par Go transféré × 494 g CO₂e par kWh (moyenne mondiale), soit environ 0,15 g par Mo.</p>
+<div class="code"><div class="code-bar"><span>JavaScript</span><button type="button" class="copy">Copier</button></div><pre><code>loader.addBytes(250000);                       // octets d&#x27;un chargement que le loader ne voit pas
+loader.footprint;                              // { bytes: 250000, co2: 0.037 }
+LithaLoader.co2FromBytes(1e6);                 // ≈ 0.148 g pour 1 Mo
+new LithaLoader({ eco: false });               // masquer le compteur</code></pre></div>
+<button type="button" class="try" data-try="eco">Essayer</button>
+</section><section id="machines" aria-labelledby="machines-t"><h2 id="machines-t">Machines et boissons</h2>
+<p>Quatorze machines, toutes avec les mêmes animations. Cliquez sur une machine pour la voir préparer un café.</p>
+<div class="gallery" id="gallery"></div>
+<p>Valeur de l'option : <code>machine: &quot;moka&quot;</code>. Les quatre boissons : <code>espresso</code>, <code>lungo</code> (café long), <code>cappuccino</code> (mousse de lait), <code>latte</code> (lait, café, mousse).</p>
+<div class="drinks">
+  <button type="button" class="try" data-drink="espresso">Espresso</button><button type="button" class="try" data-drink="lungo">Café long</button><button type="button" class="try" data-drink="cappuccino">Cappuccino</button><button type="button" class="try" data-drink="latte">Latte</button>
+</div>
+</section><section id="personnaliser" aria-labelledby="personnaliser-t"><h2 id="personnaliser-t">Couleurs, textes et son</h2>
+<p>Par défaut, le loader reprend les couleurs de Litha Espresso. Chaque couleur se change avec <code>theme</code>.</p>
+<div class="code"><div class="code-bar"><span>JavaScript</span><button type="button" class="copy">Copier</button></div><pre><code>new LithaLoader({
+  theme: { body: &quot;#23395b&quot;, accent: &quot;#ad5f2b&quot;, glow: &quot;#d9a441&quot;, card: &quot;#fffaf3&quot; },
+  title: &quot;On prépare votre commande&quot;,
+  readyText: &quot;C&#x27;est prêt !&quot;,
+  tips: [&quot;Astuce : la commande arrive en 24 h.&quot;, &quot;Merci de votre patience.&quot;],
+  lang: &quot;en&quot;,          // textes en anglais
+  sound: true,         // ambiance sonore (coupée par défaut)
+});</code></pre></div>
+<button type="button" class="try" data-try="theme">Essayer</button>
+<div class="tbl"><table><thead><tr><th scope="col">Clé de theme</th><th scope="col">Partie colorée</th></tr></thead><tbody><tr><td><code>body</code></td><td>Corps de la machine</td></tr><tr><td><code>accent</code></td><td>Boutons, jauge, liens</td></tr><tr><td><code>glow</code></td><td>Écran et voyant</td></tr><tr><td><code>coffee</code>, <code>crema</code></td><td>Café et crema</td></tr><tr><td><code>foam</code>, <code>milk</code></td><td>Mousse et lait</td></tr><tr><td><code>card</code>, <code>ink</code></td><td>Fond et texte de la fenêtre</td></tr></tbody></table></div>
+<p>Les couleurs sont aussi des variables CSS (<code>--litha-body</code>, <code>--litha-accent</code>…), modifiables depuis votre feuille de style. <code>loader.set({...})</code> change les options pendant l'utilisation, sans perdre la progression.</p>
+</section><section id="frameworks" aria-labelledby="frameworks-t"><h2 id="frameworks-t">React, Vue, Angular, Web Component</h2>
+<div class="tabs" role="tablist" aria-label="Framework">
+  <button role="tab" id="t-react" aria-controls="p-react" aria-selected="true">React</button>
+  <button role="tab" id="t-vue" aria-controls="p-vue" aria-selected="false" tabindex="-1">Vue 3</button>
+  <button role="tab" id="t-angular" aria-controls="p-angular" aria-selected="false" tabindex="-1">Angular</button>
+  <button role="tab" id="t-wc" aria-controls="p-wc" aria-selected="false" tabindex="-1">Web Component</button>
+</div>
+<div role="tabpanel" id="p-react" aria-labelledby="t-react">
+<p>Intégration officielle, pour React 17, 18 et 19. Le loader est détruit automatiquement avec le composant.</p>
+<div class="code"><div class="code-bar"><span>React</span><button type="button" class="copy">Copier</button></div><pre><code>import { useLithaLoader } from &quot;@hamewi/litha-coffee-loader/react&quot;;
+
+export default function Produits() {
+  const coffee = useLithaLoader({ machine: &quot;vintage&quot;, autoClose: 800 });
+  async function charger() {
+    const res = await coffee.fetch(&quot;/api/produits&quot;); // le verre suit le vrai chargement
+    setProduits(await res.json());
+  }
+  return &lt;button onClick={charger}&gt;Charger les produits&lt;/button&gt;;
+}</code></pre></div>
+<p>Ou en déclaratif : <code>&lt;CoffeeLoader open={envoi} progress={pourcentage} machine=&quot;moka&quot; /&gt;</code></p>
+</div>
+<div role="tabpanel" id="p-vue" aria-labelledby="t-vue" hidden>
+<p>Intégration officielle avec la Composition API.</p>
+<div class="code"><div class="code-bar"><span>Vue</span><button type="button" class="copy">Copier</button></div><pre><code>&lt;script setup&gt;
+import { useLithaLoader } from &quot;@hamewi/litha-coffee-loader/vue&quot;;
+const coffee = useLithaLoader({ machine: &quot;siphon&quot;, autoClose: 800 });
+async function charger() {
+  const res = await coffee.fetch(&quot;/api/produits&quot;);
+  produits.value = await res.json();
+}
+&lt;/script&gt;
+
+&lt;template&gt;&lt;button @click=&quot;charger&quot;&gt;Charger les produits&lt;/button&gt;&lt;/template&gt;</code></pre></div>
+</div>
+<div role="tabpanel" id="p-angular" aria-labelledby="t-angular" hidden>
+<p>Un service qui enveloppe le loader.</p>
+<div class="code"><div class="code-bar"><span>Angular</span><button type="button" class="copy">Copier</button></div><pre><code>import { Injectable } from &quot;@angular/core&quot;;
+import LithaLoader, { LithaOptions } from &quot;@hamewi/litha-coffee-loader&quot;;
+
+@Injectable({ providedIn: &quot;root&quot; })
+export class CoffeeLoaderService {
+  track&lt;T&gt;(work: Promise&lt;T&gt;, options?: LithaOptions): Promise&lt;T&gt; {
+    return new LithaLoader({ autoClose: 800, ...options }).track(work);
+  }
+}
+// dans un composant :
+// await this.coffee.track(firstValueFrom(this.http.get(&quot;/api/produits&quot;)));</code></pre></div>
+</div>
+<div role="tabpanel" id="p-wc" aria-labelledby="t-wc" hidden>
+<p>Une balise HTML utilisable partout, même sans framework.</p>
+<div class="code"><div class="code-bar"><span>JavaScript</span><button type="button" class="copy">Copier</button></div><pre><code>import { defineElement } from &quot;@hamewi/litha-coffee-loader&quot;;
+defineElement(); // enregistre &lt;litha-coffee-loader&gt;</code></pre></div>
+<div class="code"><div class="code-bar"><span>HTML</span><button type="button" class="copy">Copier</button></div><pre><code>&lt;litha-coffee-loader open progress=&quot;40&quot; drink=&quot;espresso&quot; machine=&quot;vintage&quot;&gt;&lt;/litha-coffee-loader&gt;</code></pre></div>
+<p>Attributs suivis en direct : <code>open</code>, <code>progress</code>, <code>machine</code>, <code>drink</code>, <code>lang</code>, <code>title</code>, <code>sound</code>. Événements : <code>litha-done</code>, <code>litha-error</code>, <code>litha-close</code>, <code>litha-sugar</code>.</p>
+</div>
+</section><section id="options" aria-labelledby="options-t"><h2 id="options-t">Toutes les options</h2><div class="tbl"><table><thead><tr><th scope="col">Option</th><th scope="col">Par défaut</th><th scope="col">Rôle</th></tr></thead><tbody><tr><td><code>drink</code></td><td><code>&quot;espresso&quot;</code></td><td>Boisson : espresso, lungo, cappuccino, latte</td></tr><tr><td><code>machine</code></td><td><code>&quot;classique&quot;</code></td><td>Une des 14 machines</td></tr><tr><td><code>lang</code></td><td><code>&quot;fr&quot;</code></td><td>Langue des textes : fr ou en</td></tr><tr><td><code>title</code></td><td>« Votre café se prépare »</td><td>Titre pendant la préparation</td></tr><tr><td><code>readyText</code></td><td>« Votre café est prêt ! »</td><td>Titre à la fin</td></tr><tr><td><code>errorText</code></td><td>« Oups, la machine s'est grippée »</td><td>Titre en cas d'échec</td></tr><tr><td><code>steps</code></td><td>mouture, tassage…</td><td>Messages selon le pourcentage : <code>[[0, &quot;Mouture&quot;], [40, &quot;Extraction&quot;]]</code></td></tr><tr><td><code>tips</code></td><td>anecdotes Litha</td><td>Phrases qui défilent, ou <code>false</code></td></tr><tr><td><code>humor</code></td><td><code>true</code></td><td>Ajoute des messages humoristiques</td></tr><tr><td><code>beans</code></td><td><code>true</code></td><td>Grains qui tombent dans la machine</td></tr><tr><td><code>codeScreen</code></td><td><code>true</code></td><td>Commandes de développeur sur l'écran</td></tr><tr><td><code>sugar</code></td><td><code>true</code></td><td>Easter egg : clic sur la machine ou touche S</td></tr><tr><td><code>sound</code></td><td><code>false</code></td><td>Ambiance sonore</td></tr><tr><td><code>soundToggle</code></td><td><code>true</code></td><td>Bouton pour couper ou activer le son</td></tr><tr><td><code>showPercent</code></td><td><code>true</code></td><td>Afficher le pourcentage</td></tr><tr><td><code>tipInterval</code></td><td><code>4000</code></td><td>Durée d'une anecdote, en ms</td></tr><tr><td><code>closable</code></td><td><code>&quot;done&quot;</code></td><td>Quand fermer : <code>true</code>, <code>false</code> ou à la fin</td></tr><tr><td><code>autoClose</code></td><td><code>false</code></td><td>Fermeture automatique après la fin, en ms</td></tr><tr><td><code>reveal</code></td><td><code>&quot;fade&quot;</code></td><td>Fin : <code>&quot;fade&quot;</code> ou <code>&quot;flood&quot;</code> (la vague)</td></tr><tr><td><code>eco</code></td><td><code>true</code></td><td>Compteur de données et de CO₂</td></tr><tr><td><code>inline</code></td><td><code>false</code></td><td>Machine dans la page plutôt qu'en fenêtre</td></tr><tr><td><code>container</code></td><td><code>document.body</code></td><td>Élément où insérer le loader</td></tr><tr><td><code>theme</code></td><td>couleurs Litha</td><td>Voir « Couleurs, textes et son »</td></tr><tr><td><code>onDone</code>, <code>onError</code>, <code>onClose</code>, <code>onSugar</code></td><td>—</td><td>Fonctions appelées à chaque événement</td></tr></tbody></table></div><p>Une valeur inconnue (par exemple <code>drink: &quot;mocha&quot;</code>) affiche un avertissement dans la console avec les valeurs possibles, puis la valeur par défaut est utilisée.</p></section><section id="methodes" aria-labelledby="methodes-t"><h2 id="methodes-t">Toutes les méthodes</h2><div class="tbl"><table><thead><tr><th scope="col">Méthode</th><th scope="col">Rôle</th></tr></thead><tbody><tr><td><code>show()</code></td><td>Ouvre la fenêtre, verre vide</td></tr><tr><td><code>start(progress?)</code></td><td>Ouvre ; sans argument, durée inconnue</td></tr><tr><td><code>setProgress(n)</code></td><td>Fait monter le café (0 à 100, ne redescend jamais)</td></tr><tr><td><code>done()</code></td><td>Café prêt</td></tr><tr><td><code>fail(message?)</code></td><td>Termine en erreur, fenêtre fermable</td></tr><tr><td><code>hide()</code> / <code>stop()</code></td><td>Ferme et rend le focus</td></tr><tr><td><code>destroy()</code></td><td>Ferme et libère la mémoire</td></tr><tr><td><code>simulate(ms)</code></td><td>Progression automatique pour une durée estimée</td></tr><tr><td><code>track(promesse, ms?)</code></td><td>Suit une ou plusieurs promesses</td></tr><tr><td><code>fetch(url, init?)</code></td><td>fetch avec progression réelle</td></tr><tr><td><code>set(options)</code></td><td>Change les options pendant l'utilisation</td></tr><tr><td><code>setSound(on)</code></td><td>Active ou coupe le son</td></tr><tr><td><code>addSugar()</code></td><td>Ajoute un sucre</td></tr><tr><td><code>addBytes(n)</code></td><td>Ajoute des octets au compteur d'empreinte</td></tr><tr><td><code>footprint</code></td><td>Propriété : octets mesurés et CO₂ estimé</td></tr><tr><td><code>LithaLoader.page(options?)</code></td><td>Machine pendant le chargement de la page</td></tr><tr><td><code>machinePreview(machine, theme?)</code></td><td>Dessin SVG d'une machine, pour un aperçu</td></tr></tbody></table></div></section><section id="accessibilite" aria-labelledby="accessibilite-t"><h2 id="accessibilite-t">Accessibilité</h2>
+<ul class="checks">
+<li>La fenêtre est annoncée aux lecteurs d'écran (<code>role=&quot;dialog&quot;</code>), avec une barre de progression lue en pourcentage.</li>
+<li>Les étapes et la fin sont annoncées sans déplacer le focus.</li>
+<li>Le focus reste dans la fenêtre, Échap la ferme quand c'est permis, et le focus revient où il était.</li>
+<li>Si le système demande moins d'animations, les mouvements sont coupés et la vague devient un fondu.</li>
+<li>Le son est coupé par défaut ; un bouton permet de l'activer.</li>
+<li>La fenêtre s'adapte aux écrans de téléphone, jusqu'à 320 pixels de large.</li>
+</ul></section><section id="node" aria-labelledby="node-t"><h2 id="node-t">Exemple avec Node.js</h2>
+<p>Le dossier <code>exemple-node/</code> contient une petite application Express : le serveur envoie une liste de produits, la page la charge avec le loader et le verre suit le vrai téléchargement.</p>
+<div class="code"><div class="code-bar"><span>Terminal</span><button type="button" class="copy">Copier</button></div><pre><code>cd exemple-node
+npm install
+npm start
+# puis ouvrir http://localhost:3000</code></pre></div>
+<p>Routes : <code>/api/produits</code> (liste avec <code>Content-Length</code>), <code>/api/rapport</code> (tâche longue) et <code>/api/erreur</code> (pour voir l'échec).</p>
+</section><section id="developper" aria-labelledby="developper-t"><h2 id="developper-t">Développer, tester, publier</h2>
+<h3>Lancer le projet</h3>
+<div class="code"><div class="code-bar"><span>Terminal</span><button type="button" class="copy">Copier</button></div><pre><code>npm install        # installe les outils de test
+npm run build      # crée dist/ (fichier pour la balise script)
+npm test           # 26 tests : Node.js et un vrai navigateur</code></pre></div>
+<p>Pour voir les démos, ouvrez <code>index.html</code> à la racine du dossier dans le navigateur, ou servez le dossier avec <code>npx serve .</code>.</p>
+<h3>Envoyer sur GitHub</h3>
+<div class="code"><div class="code-bar"><span>Terminal</span><button type="button" class="copy">Copier</button></div><pre><code>git add .
+git commit -m &quot;Description de la modification&quot;
+git push</code></pre></div>
+<h3>Mettre la démo en ligne</h3>
+<p>Sur GitHub : <b>Settings</b>, puis <b>Pages</b>, branche <b>main</b>, dossier <b>/ (root)</b>. Après une ou deux minutes, le site est à l'adresse <code>https://&lt;utilisateur&gt;.github.io/&lt;dépôt&gt;/</code>.</p>
+<h3>Publier une nouvelle version sur npm</h3>
+<div class="code"><div class="code-bar"><span>Terminal</span><button type="button" class="copy">Copier</button></div><pre><code>npm version patch          # 1.2.0 → 1.2.1 (npm refuse de republier le même numéro)
+npm publish --access public</code></pre></div>
+</section><section id="problemes" aria-labelledby="problemes-t"><h2 id="problemes-t">Problèmes fréquents</h2><div class="tbl"><table><thead><tr><th scope="col">Message</th><th scope="col">Solution</th></tr></thead><tbody><tr><td><code>git: &#x27;unit&#x27; is not a git command</code></td><td>Faute de frappe : la commande est <code>git init</code>.</td></tr><tr><td><code>You cannot publish over the previously published versions</code></td><td>Changez le numéro avec <code>npm version patch</code>, puis relancez <code>npm publish</code>.</td></tr><tr><td>La démo en ligne affiche 404</td><td>Activez GitHub Pages (section ci-dessus) et attendez une ou deux minutes.</td></tr><tr><td><code>LithaCoffeeLoader is not defined</code></td><td>La balise <code>&lt;script src&gt;</code> du loader doit être placée avant votre propre script.</td></tr><tr><td><code>[litha-coffee-loader] machine « … » inconnu</code></td><td>Le nom est mal écrit : la console donne la liste des valeurs possibles.</td></tr><tr><td>La machine n'apparaît pas pendant le chargement de la page</td><td>La page a chargé en moins de 0,3 seconde : c'est voulu. Ajoutez <code>data-min=&quot;2000&quot;</code> pour la voir.</td></tr></tbody></table></div></section></main>
+</div>
+<script>
+(() => {
+  const L = window.LithaCoffeeLoader;
+  const $$ = (s) => [...document.querySelectorAll(s)];
+  const wait = (ms, v) => new Promise((r) => setTimeout(() => r(v), ms));
+  const fail = (ms) => new Promise((_, r) => setTimeout(() => r(new Error("Serveur indisponible")), ms));
+
+  // fait monter le café par à-coups, comme des réponses qui arrivent
+  function brew(options = {}, ms = 4000, bytes = 0) {
+    const l = new L({ autoClose: false, ...options }).start(0);
+    const t0 = performance.now();
+    const tick = () => {
+      if (!l.isOpen || l.isDone) return;
+      const x = Math.min(1, (performance.now() - t0) / ms);
+      if (bytes) l.addBytes(bytes / 14);
+      l.setProgress(x * 100);
+      if (x < 1) setTimeout(tick, ms / 14);
+    };
+    setTimeout(tick, 250);
+    return l;
+  }
+
+  const tries = {
+    first: () => brew({ drink: "cappuccino", machine: "vintage" }),
+    track: () => new L({ drink: "lungo", autoClose: 1500 }).track([wait(1200), wait(2400), wait(3600)]).catch(() => {}),
+    fail: () => new L({ drink: "espresso" }).track(fail(2200), 3000).catch(() => {}),
+    flood: () => brew({ drink: "latte", reveal: "flood", autoClose: 900 }, 2500),
+    eco: () => brew({ drink: "cappuccino" }, 4500, 2.4e6),
+    theme: () => brew({ drink: "latte", title: "On prépare votre commande", readyText: "C'est prêt !",
+      theme: { body: "#23395b", accent: "#ad5f2b", glow: "#d9a441" } }, 3500),
+  };
+  $$("[data-try]").forEach((b) => b.addEventListener("click", () => tries[b.dataset.try]()));
+  $$("[data-drink]").forEach((b) => b.addEventListener("click", () => brew({ drink: b.dataset.drink }, 3500)));
+
+  // galerie des 14 machines
+  const MACHINES = [["classique","Classique"],["vintage","Vintage"],["barista","Barista"],["compacte","Compacte"],["automatique","Automatique"],
+    ["filtre","Cafetière filtre"],["dosettes","Dosettes"],["distributeur","Distributeur"],["percolateur","Percolateur"],["moka","Italienne"],
+    ["piston","Piston"],["pourover","Filtre à la main"],["siphon","Siphon"],["coldbrew","Cold brew"]];
+  const g = document.getElementById("gallery");
+  g.innerHTML = MACHINES.map(([k, n]) => `<button type="button" data-machine="${k}" aria-label="Voir la machine ${n}">${L.machinePreview(k)}<span>${n}</span><small>${k}</small></button>`).join("");
+  g.querySelectorAll("svg").forEach((s) => s.setAttribute("aria-hidden", "true"));
+  g.addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) brew({ machine: b.dataset.machine, drink: "cappuccino", autoClose: 1500 }, 3200); });
+
+  // copier le code
+  $$(".copy").forEach((b) => b.addEventListener("click", async () => {
+    const txt = b.closest(".code").querySelector("code").textContent;
+    try { await navigator.clipboard.writeText(txt); b.textContent = "Copié"; }
+    catch { b.textContent = "Sélectionnez et copiez"; }
+    setTimeout(() => (b.textContent = "Copier"), 2000);
+  }));
+
+  // onglets des frameworks (flèches gauche / droite)
+  const tabs = $$('[role="tab"]');
+  function select(t) {
+    tabs.forEach((x) => { const on = x === t; x.setAttribute("aria-selected", on); x.tabIndex = on ? 0 : -1;
+      document.getElementById(x.getAttribute("aria-controls")).hidden = !on; });
+  }
+  tabs.forEach((t, i) => {
+    t.addEventListener("click", () => select(t));
+    t.addEventListener("keydown", (e) => {
+      if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+      const n = tabs[(i + (e.key === "ArrowRight" ? 1 : tabs.length - 1)) % tabs.length]; select(n); n.focus();
+    });
+  });
+
+  // sommaire : section en cours
+  const links = new Map($$(".toc a").map((a) => [a.getAttribute("href").slice(1), a]));
+  const io = new IntersectionObserver((entries) => {
+    for (const e of entries) if (e.isIntersecting) {
+      links.forEach((a) => a.removeAttribute("aria-current"));
+      const a = links.get(e.target.id); if (a) a.setAttribute("aria-current", "true");
+    }
+  }, { rootMargin: "-20% 0px -70% 0px" });
+  $$("main section").forEach((s) => io.observe(s));
+})();
+</script>
+</body>
+</html>
