@@ -2,14 +2,20 @@
 
 ## 1.2.0
 
+- **Le café révèle le site** : option `reveal: "flood"`. À la fin, une vague de café recouvre l'écran, la fenêtre disparaît dessous, puis le café se retire et découvre la page. Par défaut avec `page()`. Fondu simple si `prefers-reduced-motion`.
+- **Compteur d'empreinte écologique** : option `eco` (par défaut). Octets réellement reçus (`fetch()`, `page()`, `addBytes()`) et CO₂ estimé selon le Sustainable Web Design Model v4. Nouvelles API : `addBytes()`, `footprint`, `co2FromBytes()`, `SWD`.
+
+- Aux couleurs de Litha Espresso par défaut : vert du logo `#165C2E`, ocre `#C5831A`, crème `#FEF6EC`, police Poppins si elle est disponible.
+- `LithaLoader.page()` et l'attribut `data-litha-page` : la machine pendant le chargement de la page, avec une progression réelle.
+- Le café est servi même si la page est cachée ou si le navigateur suspend les animations (`onDone` toujours appelé).
 - Intégration React officielle : `@hamewi/litha-coffee-loader/react` (hook `useLithaLoader`, composant `<CoffeeLoader>`).
 - Intégration Vue 3 officielle : `@hamewi/litha-coffee-loader/vue` (composable `useLithaLoader`).
-- Fichier publié allégé : 54 Ko au lieu de 60 Ko (15 Ko compressé).
+- Fichier publié allégé (commentaires et indentation retirés) : 64 Ko avec toutes les nouveautés, 19 Ko compressé.
 - Nouvelle méthode `set(options)` : changer couleurs, titre, machine ou boisson pendant l'utilisation.
 - Valeurs vérifiées : une boisson, une machine ou une langue inconnue affiche un avertissement et prend la valeur par défaut.
 - Web Component : suit aussi `machine`, `drink`, `lang`, `title`, `sound` ; une réouverture repart d'un verre vide.
 - README : lien de la démo corrigé.
-- 20 tests automatiques, dont 3 pour React et Vue.
+- 26 tests automatiques (dont 4 pour la vague et le compteur), dont 3 pour React et Vue et 2 pour le chargement de page.
 
 ## 1.1.0
 

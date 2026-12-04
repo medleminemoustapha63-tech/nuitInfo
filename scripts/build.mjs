@@ -37,10 +37,18 @@ LithaLoader.defineElement = defineElement;
 LithaLoader.drinks = drinks;
 LithaLoader.machines = machines;
 LithaLoader.machinePreview = machinePreview;
+LithaLoader.co2FromBytes = co2FromBytes;
+LithaLoader.SWD = SWD;
+// Mode « sans code » : balise script du fichier avec l'attribut data-litha-page (et data-machine, data-drink, data-delay, data-min)
+if (typeof document !== "undefined" && document.currentScript && document.currentScript.hasAttribute("data-litha-page")) {
+  var d = document.currentScript.dataset;
+  LithaLoader.page({ machine: d.machine || undefined, drink: d.drink || undefined, lang: d.lang || undefined, delay: d.delay ? Number(d.delay) : undefined, minDuration: d.min ? Number(d.min) : undefined, reveal: d.reveal || undefined, eco: d.eco ? d.eco !== "false" : undefined });
+}
 return LithaLoader;
 });
 `;
 
+if (umd.includes("</script")) throw new Error("dist contient </script : impossible à intégrer dans une page");
 mkdirSync(new URL("../dist/", import.meta.url), { recursive: true });
 writeFileSync(new URL("../dist/litha-coffee-loader.umd.js", import.meta.url), umd);
 // même contenu en .cjs pour require() (le paquet est "type": "module")

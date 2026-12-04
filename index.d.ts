@@ -4,6 +4,8 @@ export type Machine = "classique" | "vintage" | "barista" | "compacte" | "automa
 export interface LithaTheme {
   body?: string;
   accent?: string;
+  /** Couleur du pourcentage et du voyant sur l'écran de la machine. */
+  glow?: string;
   coffee?: string;
   crema?: string;
   foam?: string;
@@ -40,6 +42,10 @@ export interface LithaOptions {
   closable?: boolean | "done";
   autoClose?: false | number;
   container?: HTMLElement | null;
+  /** Compteur écologique : données reçues et CO₂ estimé (Sustainable Web Design v4). Défaut : true. */
+  eco?: boolean;
+  /** Fin : "fade" (fondu) ou "flood" (le café inonde l'écran et révèle le site). Défaut : "fade". */
+  reveal?: "fade" | "flood";
   /** Affiche la machine dans la page (dans container) au lieu d'une fenêtre modale. */
   inline?: boolean;
   theme?: LithaTheme;
@@ -59,6 +65,12 @@ export declare class LithaLoader {
   show(): this;
   /** Change les options pendant l'utilisation (couleurs et titre tout de suite ; machine, boisson ou langue redessinées). */
   set(options: Partial<LithaOptions>): this;
+  /** Ajoute des octets au compteur écologique. */
+  addBytes(bytes: number): this;
+  /** Octets mesurés et CO₂ estimé (en grammes) depuis l'ouverture. */
+  readonly footprint: { bytes: number; co2: number };
+  /** Affiche la machine pendant le chargement initial de la page (progression réelle sur les ressources). */
+  static page(options?: LithaOptions & { delay?: number; minDuration?: number }): LithaLoader | null;
   /** Sans argument : durée inconnue. Avec un nombre : progression en %. */
   start(progress?: number): this;
   /** Alias de hide(). */
@@ -80,6 +92,9 @@ export declare class LithaLoader {
 export declare function defineElement(tag?: string): void;
 export declare const drinks: Drink[];
 export declare const machines: Machine[];
+/** CO₂ estimé (grammes) pour un nombre d'octets, Sustainable Web Design v4. */
+export declare function co2FromBytes(bytes: number): number;
+export declare const SWD: { kWhPerGB: number; gramsPerKWh: number };
 /** Aperçu statique d'une machine, en texte SVG (pour une vignette). */
 export declare function machinePreview(machine?: Machine, theme?: LithaTheme): string;
 export default LithaLoader;

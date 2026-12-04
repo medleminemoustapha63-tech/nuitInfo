@@ -169,7 +169,7 @@ footer p{margin:4px 0;opacity:.8}
 </style>
 </head>
 <body>
-<nav class="lnav" aria-label="Pages du projet"><b>Litha Coffee Loader</b><a href="../index.html">Accueil</a><a href="clients.html" aria-current="page">Vitrine clients</a><a href="app.html">Application employé / admin</a><a href="index.html">Démo technique</a></nav>
+<nav class="lnav" aria-label="Pages du projet"><b>Litha Coffee Loader</b><a href="../index.html">Accueil</a><a href="clients.html" aria-current="page">Vitrine clients</a><a href="app.html">Application employé / admin</a><a href="index.html">Démo technique</a><a href="chargement.html">Chargement de page</a></nav>
 <div class="wrap">
   <header class="top">
     <a class="brand" href="#">Litha Espresso<small>Chartres · solutions café en entreprise</small></a>
@@ -219,7 +219,7 @@ footer p{margin:4px 0;opacity:.8}
 
 <section id="effets" aria-labelledby="effets-t">
   <div class="wrap">
-    <h2 class="big" id="effets-t">Six détails qui rendent l'attente agréable</h2>
+    <h2 class="big" id="effets-t">Huit détails qui rendent l'attente agréable</h2>
     <p class="intro">Chaque effet se teste ici, en vrai. Ils sont tous réglables et s'effacent si l'utilisateur a demandé moins d'animations.</p>
     <ul class="effects">
       <li><h3>Un écran qui tape du code</h3><p>Pendant l'extraction, l'écran de la machine affiche des commandes comme <code>npm run brew</code> ou <code>git pull --beans</code>.</p><button class="try" type="button" data-try="code">Essayer</button></li>
@@ -228,6 +228,8 @@ footer p{margin:4px 0;opacity:.8}
       <li><h3>Grains, crema et mousse</h3><p>Les grains tombent dans la machine, le café coule en deux filets et chaque boisson a ses propres couches.</p><button class="try" type="button" data-try="layers">Essayer</button></li>
       <li><h3>Quatorze machines</h3><p>Espresso, cafetière filtre, distributeur de bureau, cafetière italienne, piston, siphon, cold brew… Chaque clic sur « Essayer » passe à la machine suivante, en haut de la page.</p><button class="try" type="button" data-try="models">Essayer</button></li>
       <li><h3>Une anecdote, un sourire</h3><p>Les messages alternent entre les engagements de Litha et une touche d'humour : « Erreur 404 : sucre introuvable ».</p><button class="try" type="button" data-try="tips">Essayer</button></li>
+      <li><h3>Le café révèle le site</h3><p>Quand tout est chargé, le café déborde, recouvre l'écran, puis se retire et découvre la page. Option <code>reveal: "flood"</code>, remplacée par un simple fondu si l'utilisateur a demandé moins d'animations.</p><button class="try" type="button" data-try="flood">Essayer</button></li>
+      <li><h3>L'empreinte de chaque chargement</h3><p>Sous le verre, le loader compte les données réellement reçues et estime le CO₂ émis, avec la méthode Sustainable Web Design v4. L'attente devient un geste RSE visible.</p><button class="try" type="button" data-try="eco">Essayer</button></li>
     </ul>
   </div>
 </section>
@@ -239,17 +241,17 @@ footer p{margin:4px 0;opacity:.8}
       <p class="intro">Avec la machine choisie en haut de la page, réglez les couleurs et le titre affiché pendant la préparation.</p>
       <fieldset class="swatches">
         <legend>Couleur de la machine</legend>
-        <label class="sw"><input type="radio" name="body" value="#2b2d30" checked><span style="background:#2b2d30"></span><span class="sr">Anthracite</span></label>
+        <label class="sw"><input type="radio" name="body" value="#165c2e" checked><span style="background:#165c2e"></span><span class="sr">Vert Litha</span></label>
+        <label class="sw"><input type="radio" name="body" value="#2b2d30"><span style="background:#2b2d30"></span><span class="sr">Anthracite</span></label>
         <label class="sw"><input type="radio" name="body" value="#5a2f1d"><span style="background:#5a2f1d"></span><span class="sr">Torréfié</span></label>
-        <label class="sw"><input type="radio" name="body" value="#294536"><span style="background:#294536"></span><span class="sr">Vert forêt</span></label>
-        <label class="sw"><input type="radio" name="body" value="#23395b"><span style="background:#23395b"></span><span class="sr">Bleu nuit</span></label>
+                <label class="sw"><input type="radio" name="body" value="#23395b"><span style="background:#23395b"></span><span class="sr">Bleu nuit</span></label>
       </fieldset>
       <fieldset class="swatches">
         <legend>Couleur d'accent</legend>
-        <label class="sw"><input type="radio" name="accent" value="#ad5f2b" checked><span style="background:#ad5f2b"></span><span class="sr">Caramel</span></label>
+        <label class="sw"><input type="radio" name="accent" value="#165c2e" checked><span style="background:#165c2e"></span><span class="sr">Vert Litha</span></label>
+        <label class="sw"><input type="radio" name="accent" value="#ad5f2b"><span style="background:#ad5f2b"></span><span class="sr">Caramel</span></label>
         <label class="sw"><input type="radio" name="accent" value="#d9a441"><span style="background:#d9a441"></span><span class="sr">Miel</span></label>
-        <label class="sw"><input type="radio" name="accent" value="#6f9a54"><span style="background:#6f9a54"></span><span class="sr">Feuille</span></label>
-        <label class="sw"><input type="radio" name="accent" value="#c0504d"><span style="background:#c0504d"></span><span class="sr">Cerise de café</span></label>
+                <label class="sw"><input type="radio" name="accent" value="#c0504d"><span style="background:#c0504d"></span><span class="sr">Cerise de café</span></label>
       </fieldset>
       <div class="field"><label for="title">Titre</label><input id="title" type="text" value="Votre café se prépare" maxlength="40"></div>
       <button class="cta" id="brand-brew" type="button">Voir le résultat</button>
@@ -398,6 +400,13 @@ footer p{margin:4px 0;opacity:.8}
     ready: () => brew({ drink: "latte", autoClose: 2500 }, 1600),
     layers: () => brew({ drink: "cappuccino" }, 6000),
     tips: () => brew({ drink: "lungo", tipInterval: 2200 }, 9000),
+    flood: () => brew({ drink: "latte", reveal: "flood", autoClose: 900 }, 2600),
+    eco: () => { // simule une page de 3,4 Mo reçue par morceaux (sur un vrai site, fetch() et page() mesurent tout seuls)
+      const l = brew({ drink: "cappuccino" }, 6000);
+      let sent = 0;
+      const chunk = () => { if (!l.isOpen || sent >= 3.4e6) return; l.addBytes(170000); sent += 170000; setTimeout(chunk, 300); };
+      setTimeout(chunk, 300);
+    },
     models: () => {
       choose(index + 1);
       window.scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });

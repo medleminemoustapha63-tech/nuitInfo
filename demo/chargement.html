@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Litha Coffee Loader – chargement de la page</title>
+<!-- UNE SEULE LIGNE : la machine s'affiche pendant le chargement de cette page -->
+<script src="../dist/litha-coffee-loader.umd.js" data-litha-page data-machine="automatique" data-drink="cappuccino" data-delay="0" data-min="2500"></script>
+<style>
+:root{--cream:#fef6ec;--green:#165c2e;--ochre:#c5831a;--ink:#000a0a;--sand:#e8cbae}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--cream);color:var(--ink);font:16px/1.55 Poppins,"Avenir Next","Segoe UI",system-ui,sans-serif}
+:focus-visible{outline:3px solid var(--ochre);outline-offset:3px;border-radius:6px}
+.wrap{max-width:1080px;margin:0 auto;padding:0 clamp(16px,4vw,40px)}
+header.top{padding:clamp(28px,5vw,56px) 0 24px}
+h1{font:700 clamp(30px,4.6vw,46px)/1.08 Poppins,"Avenir Next",system-ui,sans-serif;margin:0 0 12px;color:var(--green);max-width:20ch}
+.lead{font-size:18px;max-width:60ch;margin:0 0 20px}
+pre{background:var(--ink);color:#f1e3cf;border-radius:14px;padding:16px 18px;overflow-x:auto;font:14px/1.6 ui-monospace,Consolas,monospace;margin:0 0 16px}
+.k{color:var(--ochre)}
+.btn{min-height:48px;padding:0 22px;border:0;border-radius:999px;background:var(--green);color:#fff;font:600 16px Poppins,system-ui,sans-serif;cursor:pointer}
+.btn:hover{background:#0f4421}
+.note{font-size:14px;opacity:.75;margin:10px 0 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px;padding:16px 0 56px}
+figure{margin:0;background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 1px 0 rgba(0,10,10,.06)}
+figure img{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;background:var(--sand)}
+figcaption{padding:12px 14px 14px}
+figcaption b{display:block;color:var(--green)}
+figcaption span{font-size:14px;opacity:.75}
+</style>
+<style>
+.lnav{display:flex;flex-wrap:wrap;gap:4px 6px;align-items:center;padding:8px clamp(12px,4vw,40px);background:#2a1910;font:600 14px/1.2 "Avenir Next",Avenir,"Segoe UI",system-ui,sans-serif}
+.lnav b{color:#c98b4f;margin-right:10px;font:700 15px "Iowan Old Style","Palatino Linotype",Georgia,serif}
+.lnav a{color:#f7f0e4;text-decoration:none;padding:8px 12px;border-radius:999px;min-height:36px;display:inline-flex;align-items:center}
+.lnav a:hover{background:rgba(247,240,228,.12)}
+.lnav a[aria-current=page]{background:#f7f0e4;color:#2a1910}
+.lnav a:focus-visible{outline:3px solid #c98b4f;outline-offset:2px}
+</style>
+</head>
+<body>
+<nav class="lnav" aria-label="Pages du projet"><b>Litha Coffee Loader</b><a href="../index.html">Accueil</a><a href="clients.html">Vitrine clients</a><a href="app.html">Application employé / admin</a><a href="index.html">Démo technique</a><a href="chargement.html" aria-current="page">Chargement de page</a></nav>
+<main class="wrap">
+  <header class="top">
+    <h1>Le chargement de cette page était une pause café.</h1>
+    <p class="lead">Pendant que les 10 photos de cette page se téléchargeaient, la machine Litha s'est affichée toute seule. Sa progression suivait les fichiers réellement reçus, puis le café était prêt quand la page a fini de charger. Sous le verre, le compteur indiquait les données réellement reçues et le CO₂ estimé. À la fin, le café a débordé et s'est retiré pour révéler la page.</p>
+    <p class="lead">Côté développeur, il n'y a rien à programmer : une seule ligne dans la page.</p>
+<pre><span class="k">&lt;script</span> src="litha-coffee-loader.umd.js" <span class="k">data-litha-page</span> data-machine="automatique"<span class="k">&gt;&lt;/script&gt;</span></pre>
+    <button class="btn" type="button" onclick="location.reload()">Recharger la page pour revoir</button>
+    <p class="note">Sur cette démo, la machine reste visible au moins 2,5 secondes (data-min="2500"). Sur un vrai site, elle ne s'affiche que si la page met plus de 0,3 seconde à charger.</p>
+  </header>
+  <section class="grid" aria-label="Photos chargées par la page">
+      <figure><img src="photos/cafe-1.jpg" width="900" height="600" alt="Torréfaction aux granulés de bois"><figcaption><b>Torréfaction aux granulés de bois</b><span>Une chaleur douce et renouvelable pour un café torréfié lentement.</span></figcaption></figure>
+      <figure><img src="photos/cafe-2.jpg" width="900" height="600" alt="Transport par voilier-cargo"><figcaption><b>Transport par voilier-cargo</b><span>Les grains traversent l'océan à la voile.</span></figcaption></figure>
+      <figure><img src="photos/cafe-3.jpg" width="900" height="600" alt="Producteurs rémunérés équitablement"><figcaption><b>Producteurs rémunérés équitablement</b><span>Un prix juste payé aux producteurs.</span></figcaption></figure>
+      <figure><img src="photos/cafe-4.jpg" width="900" height="600" alt="Emballages biosourcés"><figcaption><b>Emballages biosourcés</b><span>Des sachets fabriqués à partir de matières végétales.</span></figcaption></figure>
+      <figure><img src="photos/cafe-5.jpg" width="900" height="600" alt="Café du Salvador"><figcaption><b>Café du Salvador</b><span>Notes fruitées.</span></figcaption></figure>
+      <figure><img src="photos/cafe-6.jpg" width="900" height="600" alt="Café d'Éthiopie"><figcaption><b>Café d'Éthiopie</b><span>Notes florales.</span></figcaption></figure>
+      <figure><img src="photos/cafe-7.jpg" width="900" height="600" alt="Café de Colombie"><figcaption><b>Café de Colombie</b><span>Notes fruitées et ronde.</span></figcaption></figure>
+      <figure><img src="photos/cafe-8.jpg" width="900" height="600" alt="Espace de convivialité"><figcaption><b>Espace de convivialité</b><span>La pause café, un lieu de vie dans l'entreprise.</span></figcaption></figure>
+      <figure><img src="photos/cafe-9.jpg" width="900" height="600" alt="Coin snacking"><figcaption><b>Coin snacking</b><span>Des encas pour les pauses de l'équipe.</span></figcaption></figure>
+      <figure><img src="photos/cafe-10.jpg" width="900" height="600" alt="Maintenance sur site"><figcaption><b>Maintenance sur site</b><span>L'entretien des machines par l'équipe locale.</span></figcaption></figure>
+  </section>
+</main>
+</body>
+</html>

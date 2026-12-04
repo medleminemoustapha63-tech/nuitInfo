@@ -160,3 +160,91 @@ test("Web Component : une réouverture repart à zéro et suit la nouvelle progr
   await p.evaluate(() => el.setAttribute("machine", "moka"));
   await p.waitForFunction(() => !!document.querySelector('.litha-machine g[transform]'));
 });
+
+test("page() : la machine suit le vrai chargement des images, puis le café est prêt", { skip }, async () => {
+  const ctx = await browser.newContext();
+  const p = await ctx.newPage();
+  const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=", "base64");
+  let n = 0;
+  await p.route("http://test.local/img/*", async (r) => { const i = n++; await new Promise((ok) => setTimeout(ok, 300 + i * 250)); r.fulfill({ contentType: "image/png", body: png }); });
+  await p.route("http://test.local/lib.js", (r) => r.fulfill({ contentType: "text/javascript", body: lib }));
+  const imgs = Array.from({ length: 6 }, (_, i) => `<img src="/img/${i}.png" width="10" height="10">`).join("");
+  await p.route("http://test.local/", (r) => r.fulfill({ contentType: "text/html", body:
+    `<!doctype html><script src="/lib.js" data-litha-page data-delay="0" data-machine="barista"></script><body>${imgs}</body>` }));
+  const seen = [];
+  await p.goto("http://test.local/", { waitUntil: "commit" });
+  let barista = false;
+  for (let i = 0; i < 12; i++) {
+    barista = barista || await p.evaluate(() => !!document.querySelector(".litha-machine circle[cx='198']"));
+    seen.push(await p.evaluate(() => Number(document.querySelector('[role="progressbar"]')?.getAttribute("aria-valuenow") || -1)));
+    await p.waitForTimeout(150);
+  }
+  let pret = false;
+  for (let t = 0; t < 160 && !pret; t++) { // jusqu'à 8 s, toutes les 50 ms
+    pret = await p.evaluate(() => !!document.querySelector(".litha-done"));
+    if (!pret) await p.waitForTimeout(50);
+  }
+  assert.ok(pret, "le café est prêt à la fin du chargement");
+  const shown = seen.filter((v) => v >= 0);
+  assert.ok(shown.length > 3, "la machine était affichée pendant le chargement");
+  assert.ok(Math.max(...shown) > Math.min(...shown), "la progression a monté : " + shown.join(","));
+  assert.ok(barista, "machine barista affichée");
+  await p.waitForFunction(() => !document.querySelector(".litha-ov"), null, { timeout: 5000 }); // fermeture automatique
+  await ctx.close();
+});
+
+test("page() : une page rapide n'affiche rien (pas de clignotement)", { skip }, async () => {
+  const p = await page();
+  const shown = await p.evaluate(async () => {
+    const l = LithaCoffeeLoader.page(); // la page est déjà chargée
+    await new Promise((r) => setTimeout(r, 500));
+    return !!document.querySelector(".litha-ov") || (l && l.isOpen);
+  });
+  assert.equal(shown, false);
+});
+
+test("compteur écologique : octets reçus par fetch() et CO₂ estimé (Sustainable Web Design v4)", { skip }, async () => {
+  const p = await (await browser.newContext()).newPage();
+  const body = Buffer.alloc(2_000_000, 97); // 2 Mo
+  await p.route("http://test.local/gros", (r) => r.fulfill({ status: 200, contentType: "application/octet-stream", body }));
+  await p.route("http://test.local/", (r) => r.fulfill({ contentType: "text/html; charset=utf-8", body: `<meta charset="utf-8"><script>${lib}</script>` }));
+  await p.goto("http://test.local/");
+  const r = await p.evaluate(async () => {
+    const l = new LithaCoffeeLoader({ autoClose: false });
+    await l.fetch("/gros");
+    return { text: document.querySelector(".litha-eco").textContent, fp: l.footprint, unMo: LithaCoffeeLoader.co2FromBytes(1e6) };
+  });
+  assert.ok(r.fp.bytes >= 2_000_000, "au moins 2 Mo mesurés");
+  assert.ok(Math.abs(r.unMo - 0.1482) < 0.0001, "1 Mo ≈ 0,148 g CO₂e");
+  assert.match(r.text, /Mo reçus · ≈ 0,\d+ g CO₂e/);
+});
+
+test("compteur écologique : rien ne s'affiche sans octets mesurés, et eco: false le masque", { skip }, async () => {
+  const p = await page();
+  const r = await p.evaluate(() => {
+    new LithaCoffeeLoader().start(50);
+    const vide = document.querySelector(".litha-eco").textContent;
+    const l2 = new LithaCoffeeLoader({ eco: false }).start(10); l2.addBytes(5e6);
+    const masque = document.querySelectorAll(".litha-eco")[1].textContent;
+    return [vide, masque];
+  });
+  assert.deepEqual(r, ["", ""]);
+});
+
+test("reveal flood : le café recouvre l'écran puis se retire et révèle la page", { skip }, async () => {
+  const p = await page();
+  await p.evaluate(() => { window.l = new LithaCoffeeLoader({ reveal: "flood", autoClose: false }).start(0); l.setProgress(100); });
+  await p.waitForSelector(".litha-card.litha-done");
+  await p.evaluate(() => l.hide());
+  assert.equal(await p.locator(".litha-flood").count(), 1, "la vague apparaît");
+  await p.waitForFunction(() => !document.querySelector(".litha-flood") && !document.querySelector(".litha-ov"), null, { timeout: 4000 });
+});
+
+test("reveal flood + animations réduites : simple fermeture, pas de vague", { skip }, async () => {
+  const p = await page({ reducedMotion: "reduce" });
+  await p.evaluate(() => { window.l = new LithaCoffeeLoader({ reveal: "flood", autoClose: false }).start(0); l.setProgress(100); });
+  await p.waitForSelector(".litha-card.litha-done");
+  await p.evaluate(() => l.hide());
+  assert.equal(await p.locator(".litha-flood").count(), 0);
+  assert.equal(await p.locator(".litha-ov").count(), 0);
+});

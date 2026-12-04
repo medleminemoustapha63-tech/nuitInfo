@@ -13,7 +13,7 @@ Défi Litha Espresso Chartres, Nuit de l'Info 2026.
 
 ## Points forts
 
-- **Zéro dépendance** : un seul fichier de 54 Ko (15 Ko compressé), allégé à la publication.
+- **Zéro dépendance** : un seul fichier de 64 Ko (19 Ko compressé), allégé à la publication.
 - **Performant** : le verre, la jauge et la fenêtre sont animés avec `transform` et `opacity` (GPU) ; seuls de petits détails (filet de café, voyant) animent `stroke-dashoffset` et `fill`. Une seule feuille de style injectée, et toute animation s'arrête quand la fenêtre est fermée.
 - **14 machines à café** au choix, toutes avec les mêmes animations :
   - *espresso* : `classique`, `vintage` (levier), `barista` (machine de bar), `compacte` (capsules), `automatique` (avec broyeur) ;
@@ -30,8 +30,11 @@ Défi Litha Espresso Chartres, Nuit de l'Info 2026.
 - **Écran-terminal** : pendant l'extraction, l'écran de la machine affiche des commandes de développeur (`$ npm run brew`, `$ git pull --beans`…).
 - **Easter egg du sucre** : cliquez sur la machine (ou touche **S**) pour faire tomber un sucre dans le verre. Le barista commente à chaque sucre.
 - **Ambiance sonore facultative**, **désactivée par défaut** : bruit d'extraction et « ding » final, synthétisés en Web Audio (aucun fichier audio). Bouton 🔇/🔊 dans la fenêtre.
-- **Testé automatiquement** : 20 tests, sous Node.js et dans un vrai navigateur (Playwright), y compris avec la vraie bibliothèque React.
+- **Le café révèle le site** (`reveal: "flood"`) : à la fin, le café déborde, recouvre l'écran, puis se retire et découvre la page. Animé uniquement avec `transform` ; simple fondu si l'utilisateur demande moins d'animations. Activé par défaut avec `LithaLoader.page()`.
+- **Compteur d'empreinte écologique** (`eco`, activé par défaut) : sous le verre, « 2,4 Mo reçus · ≈ 0,36 g CO₂e ». Les octets sont **mesurés** (flux de `fetch()`, Resource Timing pendant `page()`, ou `addBytes()`), puis convertis avec le [Sustainable Web Design Model v4](https://sustainablewebdesign.org/estimating-digital-emissions/) : 0,3 kWh par Go (0,194 opérationnel + 0,106 intrinsèque) × 494 g CO₂e par kWh (moyenne mondiale), soit ≈ 0,15 g par Mo. Rien ne s'affiche tant qu'aucun octet n'est mesuré : le chiffre n'est jamais inventé.
+- **Testé automatiquement** : 26 tests, sous Node.js et dans un vrai navigateur (Playwright), y compris avec la vraie bibliothèque React.
 - **Accessible** : `role="dialog"`, `role="progressbar"`, annonces `aria-live`, focus gardé dans la fenêtre, Échap pour fermer, respect de `prefers-reduced-motion`.
+- **Aux couleurs de Litha Espresso** par défaut : le vert du logo `#165C2E` pour la machine et les boutons, l'ocre `#C5831A` pour l'écran, le crème `#FEF6EC` pour la fenêtre, relevés sur [litha-espresso.fr](https://www.litha-espresso.fr/).
 - **Personnalisable** : couleurs, textes, langue (fr / en), fermeture automatique.
 - Fonctionne avec **JavaScript pur**, en **Web Component**, avec des **intégrations officielles React et Vue** (`/react`, `/vue`) et un exemple Angular.
 
@@ -70,6 +73,18 @@ loader.stop();      // ferme immédiatement
 
 new LithaLoader({ sound: true }).start(); // avec ambiance sonore
 ```
+
+### Pendant le chargement de la page (sans code)
+
+Ajoutez une seule ligne dans le `<head>` de votre site : la machine s'affiche pendant le chargement initial de la page, avec une **progression réelle** calculée sur les fichiers reçus (images, scripts, styles, vidéos). Le café est prêt quand la page a fini de charger.
+
+```html
+<script src="https://unpkg.com/@hamewi/litha-coffee-loader" data-litha-page data-machine="automatique"></script>
+```
+
+Attributs possibles : `data-machine`, `data-drink`, `data-lang`, `data-delay`, `data-min`, `data-reveal="fade"` pour garder un simple fondu, `data-eco="false"` pour masquer le compteur.
+
+En JavaScript : `LithaLoader.page({ machine: "automatique" })`. Si la page charge en moins de 0,3 seconde, rien ne s'affiche, pour éviter un clignotement (`delay`, ou `data-delay`). `minDuration` (ou `data-min`) impose un temps d'affichage minimal, utile pour une démonstration.
 
 ### Suivre une tâche
 
@@ -199,8 +214,10 @@ export class CoffeeLoaderService {
 | `closable` | `true \| false \| "done"` | `"done"` | Quand l'utilisateur peut fermer |
 | `autoClose` | `false \| number` (ms) | `false` | Fermeture automatique après la fin |
 | `inline` | `boolean` | `false` | Afficher la machine dans la page (dans `container`) plutôt qu'en fenêtre modale |
+| `reveal` | `"fade" \| "flood"` | `"fade"` (`"flood"` avec `page()`) | Fin : fondu, ou le café inonde l'écran puis révèle le site |
+| `eco` | `boolean` | `true` | Compteur de données reçues et de CO₂ estimé (Sustainable Web Design v4) |
 | `container` | `HTMLElement` | `document.body` | Où insérer la fenêtre |
-| `theme` | objet | — | `body`, `accent`, `coffee`, `crema`, `foam`, `milk`, `card`, `ink` |
+| `theme` | objet | couleurs Litha | `body`, `accent`, `glow`, `coffee`, `crema`, `foam`, `milk`, `card`, `ink` |
 | `onDone` | `function` | — | Appelée quand le café est prêt |
 | `onError` | `function` | — | Appelée en cas d'échec |
 | `onClose` | `function` | — | Appelée à la fermeture |
@@ -215,8 +232,12 @@ Une valeur inconnue (par exemple `drink: "mocha"`) n'est pas acceptée en silenc
 | `start(progress?)` | Ouvre ; sans argument, durée inconnue |
 | `stop()` | Ferme (alias de `hide()`) |
 | `setSound(on)` | Active / coupe le son |
+| `LithaLoader.page(options?)` | Affiche la machine pendant le chargement initial de la page (progression réelle) |
 | `set(options)` | Change les options pendant l'utilisation : couleurs et titre tout de suite ; machine, boisson ou langue redessinées en gardant la progression |
 | `addSugar()` | Ajoute un sucre (renvoie le total) |
+| `addBytes(n)` | Ajoute des octets au compteur écologique (chargement que le loader ne voit pas) |
+| `footprint` | Propriété : `{ bytes, co2 }`, octets mesurés et grammes de CO₂e estimés |
+| `co2FromBytes(n)` | Export : grammes de CO₂e pour `n` octets (`SWD` donne les constantes) |
 | `setProgress(0-100)` | Fait monter le café (ne redescend jamais) |
 | `done()` | Termine : café prêt |
 | `fail(message?)` | Termine en erreur : message d'échec, fenêtre fermable |

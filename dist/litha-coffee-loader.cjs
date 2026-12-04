@@ -50,6 +50,9 @@ humor: [
 ],
 soundOn: "Activer le son",
 soundOff: "Couper le son",
+eco: (data, co2) => `${data} reçus · ≈ ${co2} CO₂e`,
+ecoTitle: "Estimation Sustainable Web Design v4 : 0,3 kWh par Go × 494 g CO₂e par kWh",
+units: ["o", "Ko", "Mo", "Go"],
 code: ["npm run brew", "git pull --beans", "await espresso()", "make coffee", "brew --strong", "git commit -m ☕", "npx grind", "sudo tamp -f"],
 sugar: [
 "Un sucre, bon choix.",
@@ -90,6 +93,9 @@ humor: [
 ],
 soundOn: "Turn sound on",
 soundOff: "Turn sound off",
+eco: (data, co2) => `${data} received · ≈ ${co2} CO₂e`,
+ecoTitle: "Sustainable Web Design v4 estimate: 0.3 kWh per GB × 494 g CO₂e per kWh",
+units: ["B", "KB", "MB", "GB"],
 code: ["npm run brew", "git pull --beans", "await espresso()", "make coffee", "brew --strong", "git commit -m ☕", "npx grind", "sudo tamp -f"],
 sugar: [
 "One sugar, good call.",
@@ -107,6 +113,8 @@ machine: "classique", // classique | vintage | barista | compacte | automatique 
 lang: "fr",
 title: null,
 readyText: null,
+eco: true, // compteur écologique : données reçues et CO₂ estimé (affiché seulement si des octets sont mesurés)
+reveal: "fade", // fin : "fade" (fondu) ou "flood" (le café inonde l'écran puis se retire et révèle le site)
 errorText: null, // titre affiché en cas d'échec
 steps: null,
 tips: null, // tableau de phrases, ou false pour masquer
@@ -122,7 +130,7 @@ closable: "done", // true | false | "done" (fermable seulement quand le café es
 autoClose: false, // false ou délai en ms après la fin
 container: null, // élément parent (document.body par défaut)
 inline: false, // true : affiché dans la page (dans container) au lieu d'une fenêtre modale
-theme: {}, // { body, accent, coffee, crema, foam, milk, card, ink }
+theme: {}, // couleurs Litha par défaut ; à changer : { body, accent, glow, coffee, crema, foam, milk, card, ink }
 onDone: null,
 onError: null,
 onClose: null,
@@ -134,11 +142,11 @@ background:rgba(20,12,8,.55);backdrop-filter:blur(3px);opacity:0;transition:opac
 .litha-ov.is-open{opacity:1}
 .litha-ov.litha-inline{position:relative;inset:auto;z-index:auto;display:block;padding:0;background:none;backdrop-filter:none;opacity:1}
 .litha-inline .litha-card{margin:0 auto;transform:none}
-.litha-card{--litha-body:#2b2d30;--litha-accent:#ad5f2b;--litha-coffee:#4a2c1a;--litha-crema:#c98b4f;
---litha-foam:#efe1cf;--litha-milk:#e2c7a6;--litha-card:#fffdf9;--litha-ink:#24170f;
+.litha-card{--litha-body:#165c2e;--litha-accent:#165c2e;--litha-glow:#c5831a;--litha-coffee:#4a2c1a;--litha-crema:#c98b4f;
+--litha-foam:#efe1cf;--litha-milk:#e2c7a6;--litha-card:#fef6ec;--litha-ink:#000a0a;
 box-sizing:border-box;width:min(360px,100%);max-height:100%;overflow:auto;background:var(--litha-card);color:var(--litha-ink);border-radius:22px;
 padding:22px 22px 18px;box-shadow:0 30px 80px rgba(0,0,0,.35);text-align:center;
-font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;transform:translateY(16px) scale(.97);
+font:15px/1.45 Poppins,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;transform:translateY(16px) scale(.97);
 transition:transform .35s cubic-bezier(.2,.9,.3,1.2)}
 .litha-ov.is-open .litha-card{transform:none}
 .litha-card:focus{outline:none}
@@ -147,6 +155,10 @@ transition:transform .35s cubic-bezier(.2,.9,.3,1.2)}
 .litha-svg{display:block;width:100%;max-width:240px;margin:6px auto 4px;overflow:visible}
 .litha-bar{height:8px;border-radius:8px;background:color-mix(in srgb,var(--litha-ink) 12%,transparent);overflow:hidden}
 .litha-bar i{display:block;height:100%;width:100%;background:var(--litha-accent);transform-origin:left;transform:scaleX(0)}
+.litha-eco{margin-top:4px;font-size:12.5px;color:var(--litha-accent);font-variant-numeric:tabular-nums;min-height:1.3em}
+.litha-eco:empty{display:none}
+.litha-flood{position:fixed;inset:0;z-index:2147483001;pointer-events:none;overflow:hidden}
+.litha-flood svg{position:absolute;left:0;width:200%;height:40px;top:-38px}
 .litha-meta{display:flex;justify-content:space-between;gap:8px;margin-top:6px;font-size:13px;opacity:.75}
 .litha-tip{margin:12px 0 0;font-size:13px;min-height:2.9em;opacity:.85;transition:opacity .4s}
 .litha-tip.is-out{opacity:0}
@@ -215,6 +227,10 @@ if (i < b.length) out.push(b[i]);
 }
 return out;
 }
+const SWD = { kWhPerGB: 0.3, gramsPerKWh: 494 };
+function co2FromBytes(bytes) {
+return (Math.max(0, bytes) / 1e9) * SWD.kWhPerGB * SWD.gramsPerKWh;
+}
 let uid = 0;
 const LABEL = (x, y, size = 15) =>
 `<text x="${x}" y="${y}" text-anchor="middle" font-size="${size}" font-weight="700" letter-spacing="2" fill="#fff" opacity=".92" font-family="system-ui,sans-serif">LITHA</text>
@@ -238,7 +254,7 @@ ${easel ? `<path d="M${x + 8} ${y + h} L${x + 2} ${y + h + 26} M${x + w - 8} ${y
 <text class="litha-code" clip-path="url(#${id}-scr)" x="${x + 6}" y="${y + 15}" font-size="5" font-family="monospace" fill="#ece6d6" opacity=".85">$ _</text>
 <text class="litha-pct" x="${x + w / 2}" y="${y + h - 17}" text-anchor="middle" font-size="13" font-weight="700" font-family="monospace" fill="#f3d9a4">0%</text>
 <text x="${x + w / 2}" y="${y + h - 7}" text-anchor="middle" font-size="5.5" letter-spacing="1.4" fill="#ece6d6" opacity=".7" font-family="system-ui,sans-serif">LITHA</text>
-<circle class="litha-led" cx="${x + w - 8}" cy="${y + 9}" r="2.6" fill="var(--litha-accent)"/>`;
+<circle class="litha-led" cx="${x + w - 8}" cy="${y + 9}" r="2.6" fill="var(--litha-glow)"/>`;
 const COUNTER = `
 <rect x="22" y="222" width="196" height="14" rx="3" fill="#8a5a35"/>
 <rect x="22" y="222" width="196" height="3" rx="1.5" fill="#fff" opacity=".18"/>`;
@@ -246,7 +262,7 @@ const SCREEN = (id, x, y, w, h, size = 11) => `
 <rect class="litha-screen" x="${x}" y="${y}" width="${w}" height="${h}" rx="4" fill="#0d0d0d"/>
 <clipPath id="${id}-scr"><rect x="${x + 3}" y="${y + 3}" width="${w - 6}" height="${h - 6}" rx="2"/></clipPath>
 <text class="litha-code" clip-path="url(#${id}-scr)" x="${x + 5}" y="${y + 11}" font-size="5.5" font-family="monospace" fill="#5cc06b">$ _</text>
-<text class="litha-pct" x="${x + w / 2}" y="${y + h - 6}" text-anchor="middle" font-size="${size}" font-family="monospace" fill="var(--litha-accent)">0%</text>`;
+<text class="litha-pct" x="${x + w / 2}" y="${y + h - 6}" text-anchor="middle" font-size="${size}" font-family="monospace" fill="var(--litha-glow)">0%</text>`;
 const WATER = "#bfe3f5";
 const DRIP = "stroke-dasharray:2.5 9";
 const MACHINES = {
@@ -263,9 +279,9 @@ ${FEET([44, 178])}
 <rect class="litha-screen" x="48" y="34" width="70" height="38" rx="6" fill="#0d0d0d" stroke="#000" stroke-opacity=".4"/>
 <clipPath id="${id}-scr"><rect x="51" y="37" width="64" height="32" rx="4"/></clipPath>
 <text class="litha-code" clip-path="url(#${id}-scr)" x="55" y="47" font-size="6.5" font-family="monospace" fill="#5cc06b">$ _</text>
-<text class="litha-pct" x="83" y="64" text-anchor="middle" font-size="13" font-family="monospace" fill="var(--litha-accent)">0%</text>
+<text class="litha-pct" x="83" y="64" text-anchor="middle" font-size="13" font-family="monospace" fill="var(--litha-glow)">0%</text>
 ${LABEL(164, 52)}
-<circle class="litha-led" cx="58" cy="92" r="5" fill="var(--litha-accent)"/>
+<circle class="litha-led" cx="58" cy="92" r="5" fill="var(--litha-glow)"/>
 <circle cx="76" cy="92" r="5" fill="#fff" opacity=".2"/>
 <circle cx="164" cy="92" r="9" fill="url(#${id}-chrome)"/><circle cx="164" cy="92" r="4" fill="#2a2a2a"/>
 <path d="M186 112v52q0 6 5 8" fill="none" stroke="url(#${id}-chrome)" stroke-width="4" stroke-linecap="round"/>
@@ -295,7 +311,7 @@ ${LABEL(120, 44, 13)}
 <rect class="litha-screen" x="118" y="74" width="50" height="24" rx="3" fill="#1d1712" stroke="url(#${id}-chrome)" stroke-width="2"/>
 <clipPath id="${id}-scr"><rect x="120" y="76" width="46" height="20"/></clipPath>
 <text class="litha-code" clip-path="url(#${id}-scr)" x="122" y="89" font-size="5.5" font-family="monospace" fill="#e9c46a">$ _</text>
-<circle class="litha-led" cx="128" cy="107" r="4" fill="var(--litha-accent)"/>
+<circle class="litha-led" cx="128" cy="107" r="4" fill="var(--litha-glow)"/>
 <circle cx="140" cy="107" r="4" fill="#fff" opacity=".2"/>
 <rect x="40" y="112" width="160" height="7" rx="3" fill="url(#${id}-chrome)"/>
 <path d="M146 121L200 100" stroke="url(#${id}-chrome)" stroke-width="6" stroke-linecap="round"/>
@@ -317,8 +333,8 @@ ${LABEL(42, 52, 12)}
 <rect class="litha-screen" x="70" y="38" width="100" height="28" rx="4" fill="#0d0d0d"/>
 <clipPath id="${id}-scr"><rect x="73" y="41" width="70" height="22"/></clipPath>
 <text class="litha-code" clip-path="url(#${id}-scr)" x="76" y="55" font-size="6.5" font-family="monospace" fill="#5cc06b">$ _</text>
-<text class="litha-pct" x="166" y="56" text-anchor="end" font-size="11" font-family="monospace" fill="var(--litha-accent)">0%</text>
-<circle class="litha-led" cx="90" cy="84" r="5.5" fill="var(--litha-accent)"/>
+<text class="litha-pct" x="166" y="56" text-anchor="end" font-size="11" font-family="monospace" fill="var(--litha-glow)">0%</text>
+<circle class="litha-led" cx="90" cy="84" r="5.5" fill="var(--litha-glow)"/>
 <circle cx="110" cy="84" r="5.5" fill="#fff" opacity=".22"/><circle cx="130" cy="84" r="5.5" fill="#fff" opacity=".22"/><circle cx="150" cy="84" r="5.5" fill="#fff" opacity=".22"/>
 <circle cx="198" cy="58" r="15" fill="#f6f1e7" stroke="url(#${id}-chrome)" stroke-width="3"/>
 <path d="M198 58l8-7" stroke="#2b1d16" stroke-width="2" stroke-linecap="round"/><circle cx="198" cy="58" r="2" fill="#2b1d16"/>
@@ -342,9 +358,9 @@ ${FEET([76, 146])}
 <circle class="litha-screen" cx="120" cy="52" r="25" fill="#0d0d0d" stroke="url(#${id}-chrome)" stroke-width="3"/>
 <clipPath id="${id}-scr"><circle cx="120" cy="52" r="21"/></clipPath>
 <text class="litha-code" clip-path="url(#${id}-scr)" x="120" y="46" text-anchor="middle" font-size="5" font-family="monospace" fill="#5cc06b">$ _</text>
-<text class="litha-pct" x="120" y="62" text-anchor="middle" font-size="12" font-family="monospace" fill="var(--litha-accent)">0%</text>
+<text class="litha-pct" x="120" y="62" text-anchor="middle" font-size="12" font-family="monospace" fill="var(--litha-glow)">0%</text>
 ${LABEL(120, 94, 11)}
-<circle class="litha-led" cx="112" cy="112" r="3.5" fill="var(--litha-accent)"/>
+<circle class="litha-led" cx="112" cy="112" r="3.5" fill="var(--litha-glow)"/>
 <circle cx="128" cy="112" r="3.5" fill="#fff" opacity=".22"/>
 <rect x="80" y="128" width="80" height="94" rx="8" fill="#000" opacity=".32"/>
 ${NOZZLE(id)}`,
@@ -364,8 +380,8 @@ ${FEET([62, 162])}
 <rect class="litha-screen" x="64" y="33" width="66" height="36" rx="4" fill="#111"/>
 <clipPath id="${id}-scr"><rect x="67" y="36" width="60" height="30" rx="3"/></clipPath>
 <text class="litha-code" clip-path="url(#${id}-scr)" x="70" y="45" font-size="6" font-family="monospace" fill="#5cc06b">$ _</text>
-<text class="litha-pct" x="97" y="62" text-anchor="middle" font-size="12" font-family="monospace" fill="var(--litha-accent)">0%</text>
-<circle class="litha-led" cx="144" cy="42" r="4.5" fill="var(--litha-accent)"/>
+<text class="litha-pct" x="97" y="62" text-anchor="middle" font-size="12" font-family="monospace" fill="var(--litha-glow)">0%</text>
+<circle class="litha-led" cx="144" cy="42" r="4.5" fill="var(--litha-glow)"/>
 <circle cx="162" cy="42" r="4.5" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="1.5"/>
 <circle cx="144" cy="60" r="4.5" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="1.5"/>
 <circle cx="162" cy="60" r="4.5" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="1.5"/>
@@ -405,7 +421,7 @@ ${LABEL(100, 38, 12)}
 <rect x="115" y="100" width="10" height="8" rx="2" fill="#1b1b1b"/>
 <rect x="52" y="222" width="154" height="14" rx="5" fill="var(--litha-body)"/>
 <rect x="82" y="218" width="76" height="6" rx="3" fill="#1b1b1b"/>
-<circle class="litha-led" cx="186" cy="229" r="3.5" fill="var(--litha-accent)"/>`,
+<circle class="litha-led" cx="186" cy="229" r="3.5" fill="var(--litha-glow)"/>`,
 },
 dosettes: {
 label: "Machine à dosettes",
@@ -420,12 +436,12 @@ draw: (id) => `
 <rect x="54" y="24" width="146" height="94" rx="46" fill="var(--litha-body)"/>
 <rect x="54" y="24" width="146" height="94" rx="46" fill="url(#${id}-shine)"/>
 <path d="M84 30q46-12 92 0" fill="none" stroke="#000" stroke-opacity=".3" stroke-width="2"/>
-<circle class="litha-led" cx="108" cy="38" r="4.5" fill="var(--litha-accent)"/>
+<circle class="litha-led" cx="108" cy="38" r="4.5" fill="var(--litha-glow)"/>
 <circle cx="126" cy="38" r="4.5" fill="#fff" opacity=".25"/><circle cx="144" cy="38" r="4.5" fill="#fff" opacity=".25"/>
 <rect class="litha-screen" x="70" y="54" width="74" height="32" rx="16" fill="#0d0d0d"/>
 <clipPath id="${id}-scr"><rect x="78" y="57" width="58" height="26" rx="12"/></clipPath>
 <text class="litha-code" clip-path="url(#${id}-scr)" x="82" y="66" font-size="5.5" font-family="monospace" fill="#5cc06b">$ _</text>
-<text class="litha-pct" x="107" y="80" text-anchor="middle" font-size="11" font-family="monospace" fill="var(--litha-accent)">0%</text>
+<text class="litha-pct" x="107" y="80" text-anchor="middle" font-size="11" font-family="monospace" fill="var(--litha-glow)">0%</text>
 ${LABEL(172, 70, 10)}
 <rect x="98" y="110" width="44" height="14" rx="7" fill="url(#${id}-chrome)"/>
 <rect x="48" y="216" width="154" height="20" rx="10" fill="var(--litha-body)"/>
@@ -453,7 +469,7 @@ ${Array.from({ length: 9 }, (_, i) => `<rect x="${156 + (i % 3) * 16}" y="${72 +
 <rect x="196" y="72" width="4" height="30" rx="2" fill="#000" opacity=".6"/>
 <rect x="62" y="124" width="116" height="104" rx="6" fill="#000" opacity=".5"/>
 <rect x="68" y="127" width="104" height="3" rx="1.5" fill="#ffd9a0" opacity=".85"/>
-<circle class="litha-led" cx="166" cy="137" r="3.5" fill="var(--litha-accent)"/>
+<circle class="litha-led" cx="166" cy="137" r="3.5" fill="var(--litha-glow)"/>
 <rect x="112" y="130" width="16" height="10" rx="2" fill="url(#${id}-chrome)"/>
 <rect x="70" y="220" width="100" height="7" rx="2" fill="url(#${id}-chrome)"/>
 <path d="M76 223.5h88" stroke="#6f6c68" stroke-width="1.2" stroke-dasharray="6 3"/>`,
@@ -475,7 +491,7 @@ ${COUNTER}
 <rect x="89" y="62" width="5" height="53" rx="2.5" fill="var(--litha-coffee)"/>
 ${SCREEN(id, 104, 60, 48, 32, 11)}
 <rect x="74" y="120" width="92" height="12" rx="4" fill="#2a2a2a"/>
-<circle class="litha-led" cx="152" cy="126" r="3" fill="var(--litha-accent)"/>
+<circle class="litha-led" cx="152" cy="126" r="3" fill="var(--litha-glow)"/>
 <rect x="113" y="130" width="14" height="10" rx="2" fill="url(#${id}-chrome)"/>
 <path d="M127 133l12-7" stroke="#1b1b1b" stroke-width="4" stroke-linecap="round"/>
 <rect x="116" y="138" width="8" height="8" rx="1.5" fill="url(#${id}-chrome)"/>`,
@@ -651,6 +667,7 @@ return o;
 }
 class LithaLoader {
 constructor(options = {}) {
+options = Object.fromEntries(Object.entries(options || {}).filter(([, v]) => v !== undefined));
 this.opts = checkOptions({ ...DEFAULTS, ...options, theme: { ...DEFAULTS.theme, ...(options.theme || {}) } });
 this.t = I18N[this.opts.lang] || I18N.fr;
 this.progress = 0; // valeur cible (0-100)
@@ -723,6 +740,8 @@ if (!this.opts.inline) this.card.focus({ preventScroll: true });
 document.addEventListener("keydown", this._onKey);
 this._startTips();
 this._startCode();
+this._ecoStart();
+this._renderEco();
 this._syncSoundBtn();
 this._soundStart();
 this._tick();
@@ -778,6 +797,16 @@ if (this.isFailed) return this;
 this.progress = 100;
 this._stopSim();
 this._tick();
+clearTimeout(this._doneTimer);
+this._doneTimer = setTimeout(() => {
+if (this.isOpen && !this.isDone && !this.isFailed && this.progress >= 100) {
+cancelAnimationFrame(this._raf);
+this._raf = 0;
+this.shown = 100;
+this._paint();
+this._finish();
+}
+}, 1500);
 return this;
 }
 fail(message) {
@@ -807,14 +836,21 @@ this._raf = 0; // sinon _tick() croit qu'une animation tourne encore et la réou
 clearInterval(this._tipTimer);
 clearInterval(this._codeTimer);
 clearTimeout(this._closeTimer);
+clearTimeout(this._doneTimer);
 this._stopSim();
 this._soundStop(true);
+this._ecoStop();
 document.removeEventListener("keydown", this._onKey);
 const el = this.el;
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+if (this.opts.reveal === "flood" && this.isDone && !reduce && typeof el.animate === "function") {
+this._flood(el); // le café monte, recouvre tout, puis se retire en révélant le site
+} else {
 el.classList.remove("is-open");
 const remove = () => el.remove();
-if (matchMedia("(prefers-reduced-motion: reduce)").matches) remove();
+if (reduce) remove();
 else this._removeTimer = setTimeout(remove, 300);
+}
 if (this._lastFocus && this._lastFocus.focus) this._lastFocus.focus();
 if (typeof this.opts.onClose === "function") this.opts.onClose(this);
 return this;
@@ -822,6 +858,52 @@ return this;
 destroy() {
 this.hide();
 this.el = null;
+}
+static page(options = {}) {
+if (typeof document === "undefined" || typeof window === "undefined") return null;
+const { delay = 300, minDuration = 0, ...rest } = options;
+const loader = new LithaLoader({ autoClose: 900, closable: false, reveal: "flood", ...rest });
+if (document.readyState === "complete") return loader; // déjà chargée : rien à montrer
+let poll = 0, finished = false, shownAt = 0;
+const loaded = (el) => {
+if (el.tagName === "IMG") return el.complete;
+if (el.tagName === "LINK") return !!el.sheet;
+const url = el.currentSrc || el.src || el.href;
+if (!url) return true;
+return performance.getEntriesByName(url).length > 0;
+};
+const ratio = () => {
+const els = [...document.querySelectorAll("img, script[src], link[rel='stylesheet'], video, audio, iframe")];
+if (!els.length) return document.readyState === "interactive" ? 0.8 : 0.4;
+const done = els.filter(loaded).length / els.length;
+return document.readyState === "loading" ? Math.min(done, 0.6) : done;
+};
+const begin = () => {
+if (finished) return;
+loader.show();
+try { // ce que la page a déjà reçu avant l'ouverture
+const nav = performance.getEntriesByType("navigation")[0];
+loader._bytesBase = (nav ? nav.transferSize || nav.encodedBodySize || 0 : 0) +
+performance.getEntriesByType("resource").reduce((t, e) => t + (e.transferSize || e.encodedBodySize || 0), 0);
+loader._renderEco();
+} catch (_) { /* Performance API absente */ }
+shownAt = performance.now();
+loader.setProgress(ratio() * 95);
+poll = setInterval(() => loader.setProgress(ratio() * 95), 120);
+};
+const timer = setTimeout(() => {
+if (document.body) begin();
+else document.addEventListener("DOMContentLoaded", begin, { once: true });
+}, delay);
+window.addEventListener("load", () => {
+finished = true;
+clearTimeout(timer);
+clearInterval(poll);
+if (!loader.isOpen) return;
+loader.setProgress(95);
+setTimeout(() => loader.done(), Math.max(0, minDuration - (performance.now() - shownAt)));
+}, { once: true });
+return loader;
 }
 simulate(expectedMs = 4000) {
 this.show();
@@ -874,6 +956,8 @@ const { done, value } = await reader.read();
 if (done) break;
 chunks.push(value);
 got += value.length;
+this._bytesManual = got;
+this._renderEco();
 this.setProgress((got / total) * 100);
 }
 body = new Blob(chunks);
@@ -902,6 +986,7 @@ el.innerHTML = `<div class="litha-card" ${role} aria-labelledby="${id}-t" aria-d
 ${machineSVG(id, o.drink, o.machine)}
 <div class="litha-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-labelledby="${id}-t"><i></i></div>
 <div class="litha-meta"><span class="litha-drink"></span><span class="litha-num"></span></div>
+<div class="litha-eco"></div>
 <p class="litha-tip"></p>
 <button type="button" class="litha-btn">${this.t.taste}</button>
 </div>`;
@@ -910,7 +995,7 @@ this.card = el.firstElementChild;
 const q = (s) => el.querySelector(s);
 this.$ = {
 title: q(".litha-t"), step: q(".litha-step"), bar: q(".litha-bar"), fill: q(".litha-bar i"),
-num: q(".litha-num"), pct: q(".litha-pct"), liquid: q(".litha-liquid"), tip: q(".litha-tip"),
+num: q(".litha-num"), eco: q(".litha-eco"), pct: q(".litha-pct"), liquid: q(".litha-liquid"), tip: q(".litha-tip"),
 btn: q(".litha-btn"), x: q(".litha-x"), drink: q(".litha-drink"), snd: q(".litha-snd"),
 code: q(".litha-code"), sugars: q(".litha-sugars"),
 };
@@ -932,7 +1017,16 @@ this.$.btn.addEventListener("click", () => this.hide());
 this.$.x.addEventListener("click", () => this.hide());
 }
 _tick() {
-if (!this.isOpen || this.isFailed || this._raf) return;
+if (!this.isOpen || this.isFailed) return;
+if (typeof document !== "undefined" && document.hidden) {
+cancelAnimationFrame(this._raf);
+this._raf = 0;
+this.shown = this.progress;
+this._paint();
+if (this.progress >= 100 && !this.isDone) this._finish();
+return;
+}
+if (this._raf) return;
 const loop = () => {
 this._raf = 0;
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -1014,6 +1108,44 @@ i = (i + 1) % lines.length;
 c.textContent = "$ " + lines[i];
 }, 900);
 }
+addBytes(n) {
+this._bytesManual = (this._bytesManual || 0) + Math.max(0, Number(n) || 0);
+this._renderEco();
+return this;
+}
+get footprint() {
+const bytes = (this._bytesBase || 0) + Math.max(this._bytesObs || 0, this._bytesManual || 0);
+return { bytes, co2: co2FromBytes(bytes) };
+}
+_ecoStart() {
+this._bytesObs = 0;
+this._bytesManual = 0;
+if (!this.opts.eco || typeof PerformanceObserver === "undefined") return;
+try {
+this._perfObs = new PerformanceObserver((list) => {
+for (const e of list.getEntries()) this._bytesObs += e.transferSize || e.encodedBodySize || 0;
+this._renderEco();
+});
+this._perfObs.observe({ type: "resource", buffered: false });
+} catch (_) { this._perfObs = null; }
+}
+_ecoStop() {
+if (this._perfObs) { this._perfObs.disconnect(); this._perfObs = null; }
+}
+_renderEco() {
+if (!this.$ || !this.$.eco) return;
+const { bytes, co2 } = this.footprint;
+if (!this.opts.eco || bytes <= 0) { this.$.eco.textContent = ""; return; }
+const lang = this.opts.lang === "en" ? "en-GB" : "fr-FR";
+const u = this.t.units;
+let v = bytes, i = 0;
+while (v >= 1000 && i < u.length - 1) { v /= 1000; i++; }
+const data = v.toLocaleString(lang, { maximumFractionDigits: v < 10 && i > 0 ? 1 : 0 }) + " " + u[i];
+const g = co2 < 0.01 ? "< " + (0.01).toLocaleString(lang) + " g" : co2.toLocaleString(lang, { maximumFractionDigits: co2 < 1 ? 2 : 1 }) + " g";
+const text = this.t.eco(data, g);
+if (this.$.eco.textContent !== text) this.$.eco.textContent = text;
+this.$.eco.title = this.t.ecoTitle;
+}
 _syncSoundBtn() {
 const b = this.$ && this.$.snd;
 if (!b) return;
@@ -1066,6 +1198,26 @@ if (close) {
 this._audio = null;
 setTimeout(() => a.ctx.close && a.ctx.close().catch(() => {}), 700);
 }
+}
+_flood(el) {
+const th = this.opts.theme || {};
+const coffee = th.coffee || "#4a2c1a", crema = th.crema || "#c98b4f";
+const wave = (fill, y) => `<path d="M0 ${y} Q 25 ${y - 14} 50 ${y} T 100 ${y} T 150 ${y} T 200 ${y} T 250 ${y} T 300 ${y} T 350 ${y} T 400 ${y} V40 H0 Z" fill="${fill}"/>`;
+const f = document.createElement("div");
+f.className = "litha-flood";
+f.setAttribute("aria-hidden", "true");
+f.innerHTML = `<div class="litha-flood-body" style="position:absolute;inset:0;background:linear-gradient(${crema} 0 18px, ${coffee} 34px)">
+<svg viewBox="0 0 400 40" preserveAspectRatio="none">${wave(crema, 26)}</svg></div>`;
+(this.opts.container || document.body).appendChild(f);
+const body = f.firstElementChild, svg = body.querySelector("svg");
+const swell = svg.animate([{ transform: "translateX(0)" }, { transform: "translateX(-50%)" }], { duration: 900, iterations: Infinity });
+body.animate([{ transform: "translateY(105%)" }, { transform: "translateY(0)" }], { duration: 560, easing: "cubic-bezier(.3,.7,.4,1)", fill: "forwards" })
+.finished.then(() => {
+el.remove(); // la fenêtre disparaît sous le café
+return body.animate([{ transform: "translateY(0)" }, { transform: "translateY(110%)" }], { duration: 720, easing: "cubic-bezier(.5,0,.3,1)", fill: "forwards" }).finished;
+})
+.catch(() => {})
+.then(() => { swell.cancel(); f.remove(); el.remove(); });
 }
 _stopSim() {
 clearInterval(this._simTimer);
@@ -1136,7 +1288,7 @@ disconnectedCallback() { this.loader && this.loader.destroy(); }
 }
 const drinks = Object.keys(DRINKS);
 function machinePreview(machine = "classique", theme = {}) {
-const colors = { body: "#2b2d30", accent: "#ad5f2b", coffee: "#4a2c1a", crema: "#c98b4f", foam: "#efe1cf", milk: "#e2c7a6", ink: "#24170f", ...theme };
+const colors = { body: "#165c2e", accent: "#165c2e", glow: "#c5831a", coffee: "#4a2c1a", crema: "#c98b4f", foam: "#efe1cf", milk: "#e2c7a6", ink: "#000a0a", ...theme };
 const vars = Object.entries(colors).map(([k, v]) => `--litha-${k}:${v}`).join(";");
 return machineSVG("lithap" + ++uid, "espresso", machine).replace('<svg class="litha-svg"', `<svg class="litha-svg" style="${vars}"`);
 }
@@ -1147,5 +1299,12 @@ LithaLoader.defineElement = defineElement;
 LithaLoader.drinks = drinks;
 LithaLoader.machines = machines;
 LithaLoader.machinePreview = machinePreview;
+LithaLoader.co2FromBytes = co2FromBytes;
+LithaLoader.SWD = SWD;
+// Mode « sans code » : balise script du fichier avec l'attribut data-litha-page (et data-machine, data-drink, data-delay, data-min)
+if (typeof document !== "undefined" && document.currentScript && document.currentScript.hasAttribute("data-litha-page")) {
+  var d = document.currentScript.dataset;
+  LithaLoader.page({ machine: d.machine || undefined, drink: d.drink || undefined, lang: d.lang || undefined, delay: d.delay ? Number(d.delay) : undefined, minDuration: d.min ? Number(d.min) : undefined, reveal: d.reveal || undefined, eco: d.eco ? d.eco !== "false" : undefined });
+}
 return LithaLoader;
 });
