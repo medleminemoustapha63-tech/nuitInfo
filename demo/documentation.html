@@ -42,24 +42,20 @@ p{margin:0 0 14px;max-width:70ch}
 .code-bar{display:flex;justify-content:space-between;align-items:center;padding:6px 8px 6px 16px;background:#1d1510;color:#cdb59a;font-size:13px}
 .copy,.reset{min-height:34px;padding:0 14px;border-radius:999px;border:1px solid #5a4636;background:transparent;color:#f1e3cf;font:600 13px Poppins,system-ui,sans-serif;cursor:pointer}
 .copy:hover,.reset:hover{background:#2e231b}
-.t-com{color:#9aa79f;font-style:italic}.t-kw{color:#8fd6a8}.t-str{color:#e8b866}.t-num{color:#f29e74}.t-fn{color:#9fc7ff}.t-type{color:#d9b8f5}.t-tag{color:#8fd6a8}.t-attr{color:#f29e74}.t-prop{color:#9fc7ff}.t-color{box-shadow:inset 0 -3px 0 var(--c);cursor:default}
+.t-com{color:#9aa79f;font-style:italic}.t-kw{color:#8fd6a8}.t-str{color:#e8b866}.t-num{color:#f29e74}.t-fn{color:#9fc7ff}.t-type{color:#d9b8f5}.t-tag{color:#8fd6a8}.t-attr{color:#f29e74}.t-prop{color:#9fc7ff}.t-sw{display:inline-block;width:.8em;height:.8em;margin:0 .3em 0 .05em;vertical-align:-.05em;background:var(--c);border:1px solid rgba(255,255,255,.6);border-radius:2px;box-sizing:border-box}
 .tip{background:rgba(22,92,46,.08);border-left:3px solid var(--green);padding:10px 14px;border-radius:0 10px 10px 0}
 .acts{display:flex;gap:6px}
-.ed{position:relative;background:var(--ink)}
-.ed pre{overflow:hidden}
-.ed textarea{position:absolute;inset:0;width:100%;height:100%;margin:0;border:0;resize:none;background:transparent;color:transparent;caret-color:#f1e3cf;
-  padding:14px 16px 16px;font:14px/1.6 ui-monospace,Consolas,"Cascadia Mono",monospace;tab-size:2;white-space:pre;overflow:auto;box-sizing:border-box}
-.ed textarea::selection{background:rgba(232,184,102,.35);color:transparent}
-.ed textarea:focus-visible{outline:3px solid var(--ochre);outline-offset:-3px;border-radius:0}
+.ed{margin:0;background:var(--ink)}
+.ed .ce{display:block;outline:none;min-height:1.6em;caret-color:#f1e3cf;white-space:pre}
+.ed:focus-within{box-shadow:inset 0 0 0 3px var(--ochre)}
+.ed .t-sw{cursor:pointer}
+.ed .t-sw:hover{outline:2px solid #fff;outline-offset:1px}
+.picker{position:fixed;width:1px;height:1px;opacity:0;border:0;padding:0;pointer-events:none}
 .run-bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:12px 16px 0;background:var(--paper);border-top:1px solid var(--line)}
 .code.play{border:1px solid var(--line);background:var(--paper)}
 .run-bar .try{margin:0 0 12px}
 .run-out{font:13.5px/1.5 ui-monospace,Consolas,monospace;white-space:pre-wrap;color:var(--green);margin-bottom:12px}
 .run-out.err{color:#a1261b}
-.color-tip{position:fixed;z-index:2147483000;display:flex;align-items:center;gap:8px;padding:6px 10px 6px 6px;background:#fff;color:var(--ink);
-  border:1px solid var(--line);border-radius:10px;box-shadow:0 6px 20px rgba(0,0,0,.18);font:600 13px ui-monospace,Consolas,monospace;pointer-events:none}
-.color-tip[hidden]{display:none}
-.color-tip .sw{width:28px;height:28px;border-radius:6px;border:1px solid rgba(0,0,0,.15)}
 pre{margin:0;padding:14px 16px 16px;overflow-x:auto;color:#f1e3cf;font:14px/1.6 ui-monospace,Consolas,"Cascadia Mono",monospace;tab-size:2}
 .try{min-height:44px;padding:0 20px;border-radius:999px;border:2px solid var(--green);background:var(--green);color:#fff;font:600 15px Poppins,system-ui,sans-serif;cursor:pointer;margin:0 8px 14px 0}
 .try:hover{background:var(--green-d);border-color:var(--green-d)}
@@ -131,16 +127,15 @@ td:first-child code{overflow-wrap:normal}
 </section><section id="premier-cafe" aria-labelledby="premier-cafe-t"><h2 id="premier-cafe-t">Premier café</h2>
 <p>Ouvrez la fenêtre, faites monter le café, puis annoncez qu'il est prêt.</p>
 <p class="tip"><b>Les exemples en JavaScript se modifient ici même.</b> Changez une valeur, par exemple <code>&quot;cappuccino&quot;</code> en <code>&quot;latte&quot;</code> ou <code>&quot;vintage&quot;</code> en <code>&quot;moka&quot;</code>, puis cliquez sur « Tester ce code ». Pour les essais, <code>wait(ms)</code>, <code>chargerDonnees()</code> et <code>api(url)</code> sont fournis.</p>
-<div class="code play"><div class="code-bar"><span>JavaScript · modifiable</span><span class="acts"><button type="button" class="reset" hidden>Rétablir</button><button type="button" class="copy">Copier</button></span></div><div class="ed"><pre aria-hidden="true"><code><span class="t-kw">const</span> loader = <span class="t-kw">new</span> <span class="t-type">LithaLoader</span>({ drink: <span class="t-str">&quot;cappuccino&quot;</span>, machine: <span class="t-str">&quot;vintage&quot;</span> });
-loader.<span class="t-fn">show</span>();          <span class="t-com">// fenêtre ouverte, verre vide</span>
-loader.<span class="t-fn">setProgress</span>(<span class="t-num">40</span>); <span class="t-com">// le café monte (0 à 100)</span>
-<span class="t-kw">await</span> <span class="t-fn">wait</span>(<span class="t-num">2000</span>);       <span class="t-com">// une pause, pour l&#x27;essai</span>
-loader.<span class="t-fn">done</span>();          <span class="t-com">// café prêt, bouton « Déguster »</span>
-</code></pre><textarea spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off" rows="5" aria-label="Code modifiable de l'exemple">const loader = new LithaLoader({ drink: &quot;cappuccino&quot;, machine: &quot;vintage&quot; });
+<div class="code play"><div class="code-bar"><span>JavaScript · modifiable</span><span class="acts"><button type="button" class="reset" hidden>Rétablir</button><button type="button" class="copy">Copier</button></span></div><pre class="ed"><code class="ce" contenteditable="plaintext-only" spellcheck="false" autocapitalize="off" role="textbox" aria-multiline="true" aria-label="Code modifiable de l'exemple" data-src="const loader = new LithaLoader({ drink: &quot;cappuccino&quot;, machine: &quot;vintage&quot; });
 loader.show();          // fenêtre ouverte, verre vide
 loader.setProgress(40); // le café monte (0 à 100)
 await wait(2000);       // une pause, pour l&#x27;essai
-loader.done();          // café prêt, bouton « Déguster »</textarea></div><div class="run-bar"><button type="button" class="try run">Tester ce code</button><output class="run-out" aria-live="polite"></output></div></div>
+loader.done();          // café prêt, bouton « Déguster »"><span class="t-kw">const</span> loader = <span class="t-kw">new</span> <span class="t-type">LithaLoader</span>({ drink: <span class="t-str">&quot;cappuccino&quot;</span>, machine: <span class="t-str">&quot;vintage&quot;</span> });
+loader.<span class="t-fn">show</span>();          <span class="t-com">// fenêtre ouverte, verre vide</span>
+loader.<span class="t-fn">setProgress</span>(<span class="t-num">40</span>); <span class="t-com">// le café monte (0 à 100)</span>
+<span class="t-kw">await</span> <span class="t-fn">wait</span>(<span class="t-num">2000</span>);       <span class="t-com">// une pause, pour l&#x27;essai</span>
+loader.<span class="t-fn">done</span>();          <span class="t-com">// café prêt, bouton « Déguster »</span></code></pre><div class="run-bar"><button type="button" class="try run">Tester ce code</button><output class="run-out" aria-live="polite"></output></div></div>
 <p>Pour une durée inconnue, <code>loader.start()</code> fait avancer la jauge toute seule, de plus en plus lentement, jusqu'à <code>done()</code>. <code>loader.stop()</code> ferme la fenêtre.</p>
 </section><section id="chargement-page" aria-labelledby="chargement-page-t"><h2 id="chargement-page-t">Pendant le chargement d'un site</h2>
 <p>Une seule ligne dans le <code>&lt;head&gt;</code> : la machine s'affiche pendant le chargement de la page. Sa progression suit les fichiers réellement reçus (images, scripts, styles, vidéos). À la fin, le café se retire et révèle le site.</p>
@@ -151,54 +146,49 @@ loader.done();          // café prêt, bouton « Déguster »</textarea></div><
 </section><section id="suivre" aria-labelledby="suivre-t"><h2 id="suivre-t">Suivre une vraie tâche</h2>
 <p>Le loader peut suivre le vrai travail de votre application au lieu d'une animation inventée.</p>
 <h3>Une ou plusieurs promesses</h3>
-<div class="code play"><div class="code-bar"><span>JavaScript · modifiable</span><span class="acts"><button type="button" class="reset" hidden>Rétablir</button><button type="button" class="copy">Copier</button></span></div><div class="ed"><pre aria-hidden="true"><code><span class="t-com">// une promesse : le café se termine quand elle est résolue</span>
-<span class="t-kw">await</span> <span class="t-kw">new</span> <span class="t-type">LithaLoader</span>({ autoClose: <span class="t-num">800</span> }).<span class="t-fn">track</span>(<span class="t-fn">chargerDonnees</span>(), <span class="t-num">3000</span>); <span class="t-com">// 3000 = durée estimée</span>
-
-<span class="t-com">// plusieurs promesses : le verre monte à chaque promesse terminée</span>
-<span class="t-kw">await</span> <span class="t-kw">new</span> <span class="t-type">LithaLoader</span>({ drink: <span class="t-str">&quot;lungo&quot;</span> }).<span class="t-fn">track</span>([<span class="t-fn">api</span>(<span class="t-str">&quot;/a&quot;</span>), <span class="t-fn">api</span>(<span class="t-str">&quot;/b&quot;</span>), <span class="t-fn">api</span>(<span class="t-str">&quot;/c&quot;</span>)]);
-</code></pre><textarea spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off" rows="5" aria-label="Code modifiable de l'exemple">// une promesse : le café se termine quand elle est résolue
+<div class="code play"><div class="code-bar"><span>JavaScript · modifiable</span><span class="acts"><button type="button" class="reset" hidden>Rétablir</button><button type="button" class="copy">Copier</button></span></div><pre class="ed"><code class="ce" contenteditable="plaintext-only" spellcheck="false" autocapitalize="off" role="textbox" aria-multiline="true" aria-label="Code modifiable de l'exemple" data-src="// une promesse : le café se termine quand elle est résolue
 await new LithaLoader({ autoClose: 800 }).track(chargerDonnees(), 3000); // 3000 = durée estimée
 
 // plusieurs promesses : le verre monte à chaque promesse terminée
-await new LithaLoader({ drink: &quot;lungo&quot; }).track([api(&quot;/a&quot;), api(&quot;/b&quot;), api(&quot;/c&quot;)]);</textarea></div><div class="run-bar"><button type="button" class="try run">Tester ce code</button><output class="run-out" aria-live="polite"></output></div></div>
+await new LithaLoader({ drink: &quot;lungo&quot; }).track([api(&quot;/a&quot;), api(&quot;/b&quot;), api(&quot;/c&quot;)]);"><span class="t-com">// une promesse : le café se termine quand elle est résolue</span>
+<span class="t-kw">await</span> <span class="t-kw">new</span> <span class="t-type">LithaLoader</span>({ autoClose: <span class="t-num">800</span> }).<span class="t-fn">track</span>(<span class="t-fn">chargerDonnees</span>(), <span class="t-num">3000</span>); <span class="t-com">// 3000 = durée estimée</span>
+
+<span class="t-com">// plusieurs promesses : le verre monte à chaque promesse terminée</span>
+<span class="t-kw">await</span> <span class="t-kw">new</span> <span class="t-type">LithaLoader</span>({ drink: <span class="t-str">&quot;lungo&quot;</span> }).<span class="t-fn">track</span>([<span class="t-fn">api</span>(<span class="t-str">&quot;/a&quot;</span>), <span class="t-fn">api</span>(<span class="t-str">&quot;/b&quot;</span>), <span class="t-fn">api</span>(<span class="t-str">&quot;/c&quot;</span>)]);</code></pre><div class="run-bar"><button type="button" class="try run">Tester ce code</button><output class="run-out" aria-live="polite"></output></div></div>
 <h3>Un téléchargement, octet par octet</h3>
-<div class="code play"><div class="code-bar"><span>JavaScript · modifiable</span><span class="acts"><button type="button" class="reset" hidden>Rétablir</button><button type="button" class="copy">Copier</button></span></div><div class="ed"><pre aria-hidden="true"><code><span class="t-com">// ici une vraie photo de la démo ; sur votre site, par exemple &quot;/api/produits&quot;</span>
-<span class="t-kw">const</span> res = <span class="t-kw">await</span> <span class="t-kw">new</span> <span class="t-type">LithaLoader</span>({ drink: <span class="t-str">&quot;latte&quot;</span>, autoClose: <span class="t-num">800</span> }).<span class="t-fn">fetch</span>(<span class="t-str">&quot;photos/cafe-3.jpg&quot;</span>);
-console.<span class="t-fn">log</span>(res.status, (<span class="t-kw">await</span> res.<span class="t-fn">blob</span>()).size + <span class="t-str">&quot; octets reçus&quot;</span>);
-</code></pre><textarea spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off" rows="3" aria-label="Code modifiable de l'exemple">// ici une vraie photo de la démo ; sur votre site, par exemple &quot;/api/produits&quot;
+<div class="code play"><div class="code-bar"><span>JavaScript · modifiable</span><span class="acts"><button type="button" class="reset" hidden>Rétablir</button><button type="button" class="copy">Copier</button></span></div><pre class="ed"><code class="ce" contenteditable="plaintext-only" spellcheck="false" autocapitalize="off" role="textbox" aria-multiline="true" aria-label="Code modifiable de l'exemple" data-src="// ici une vraie photo de la démo ; sur votre site, par exemple &quot;/api/produits&quot;
 const res = await new LithaLoader({ drink: &quot;latte&quot;, autoClose: 800 }).fetch(&quot;photos/cafe-3.jpg&quot;);
-console.log(res.status, (await res.blob()).size + &quot; octets reçus&quot;);</textarea></div><div class="run-bar"><button type="button" class="try run">Tester ce code</button><output class="run-out" aria-live="polite"></output></div></div>
+console.log(res.status, (await res.blob()).size + &quot; octets reçus&quot;);"><span class="t-com">// ici une vraie photo de la démo ; sur votre site, par exemple &quot;/api/produits&quot;</span>
+<span class="t-kw">const</span> res = <span class="t-kw">await</span> <span class="t-kw">new</span> <span class="t-type">LithaLoader</span>({ drink: <span class="t-str">&quot;latte&quot;</span>, autoClose: <span class="t-num">800</span> }).<span class="t-fn">fetch</span>(<span class="t-str">&quot;photos/cafe-3.jpg&quot;</span>);
+console.<span class="t-fn">log</span>(res.status, (<span class="t-kw">await</span> res.<span class="t-fn">blob</span>()).size + <span class="t-str">&quot; octets reçus&quot;</span>);</code></pre><div class="run-bar"><button type="button" class="try run">Tester ce code</button><output class="run-out" aria-live="polite"></output></div></div>
 <p><code>fetch()</code> lit la réponse au fil de l'eau et remplit le verre selon les octets reçus (en-tête <code>Content-Length</code>). Sans cet en-tête, la jauge avance seule.</p>
 <h3>Quand ça échoue</h3>
-<div class="code play"><div class="code-bar"><span>JavaScript · modifiable</span><span class="acts"><button type="button" class="reset" hidden>Rétablir</button><button type="button" class="copy">Copier</button></span></div><div class="ed"><pre aria-hidden="true"><code><span class="t-kw">const</span> loader = <span class="t-kw">new</span> <span class="t-type">LithaLoader</span>({ drink: <span class="t-str">&quot;espresso&quot;</span> }).<span class="t-fn">start</span>();
-<span class="t-kw">await</span> <span class="t-fn">wait</span>(<span class="t-num">1500</span>);
-loader.<span class="t-fn">fail</span>(<span class="t-str">&quot;Le serveur ne répond pas&quot;</span>);
-</code></pre><textarea spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off" rows="3" aria-label="Code modifiable de l'exemple">const loader = new LithaLoader({ drink: &quot;espresso&quot; }).start();
+<div class="code play"><div class="code-bar"><span>JavaScript · modifiable</span><span class="acts"><button type="button" class="reset" hidden>Rétablir</button><button type="button" class="copy">Copier</button></span></div><pre class="ed"><code class="ce" contenteditable="plaintext-only" spellcheck="false" autocapitalize="off" role="textbox" aria-multiline="true" aria-label="Code modifiable de l'exemple" data-src="const loader = new LithaLoader({ drink: &quot;espresso&quot; }).start();
 await wait(1500);
-loader.fail(&quot;Le serveur ne répond pas&quot;);</textarea></div><div class="run-bar"><button type="button" class="try run">Tester ce code</button><output class="run-out" aria-live="polite"></output></div></div>
+loader.fail(&quot;Le serveur ne répond pas&quot;);"><span class="t-kw">const</span> loader = <span class="t-kw">new</span> <span class="t-type">LithaLoader</span>({ drink: <span class="t-str">&quot;espresso&quot;</span> }).<span class="t-fn">start</span>();
+<span class="t-kw">await</span> <span class="t-fn">wait</span>(<span class="t-num">1500</span>);
+loader.<span class="t-fn">fail</span>(<span class="t-str">&quot;Le serveur ne répond pas&quot;</span>);</code></pre><div class="run-bar"><button type="button" class="try run">Tester ce code</button><output class="run-out" aria-live="polite"></output></div></div>
 <p>La fenêtre affiche un message d'échec et se ferme toujours (bouton, croix, Échap). Avec <code>track()</code>, une promesse rejetée déclenche l'échec automatiquement. Avec <code>fetch()</code>, un réseau coupé aussi ; une réponse 404 ou 500 est renvoyée telle quelle (vérifiez <code>res.ok</code>).</p>
 </section><section id="fin-empreinte" aria-labelledby="fin-empreinte-t"><h2 id="fin-empreinte-t">La vague et l'empreinte carbone</h2>
 <h3>Le café révèle le site</h3>
 <p>Avec <code>reveal: &quot;flood&quot;</code>, à la fin, une vague de café recouvre l'écran, la fenêtre disparaît dessous, puis le café se retire et découvre la page. Elle est activée par défaut avec <code>page()</code>. Si l'utilisateur a demandé moins d'animations, un simple fondu la remplace.</p>
-<div class="code play"><div class="code-bar"><span>JavaScript · modifiable</span><span class="acts"><button type="button" class="reset" hidden>Rétablir</button><button type="button" class="copy">Copier</button></span></div><div class="ed"><pre aria-hidden="true"><code><span class="t-kw">const</span> loader = <span class="t-kw">new</span> <span class="t-type">LithaLoader</span>({ reveal: <span class="t-str">&quot;flood&quot;</span>, autoClose: <span class="t-num">900</span> }).<span class="t-fn">start</span>(<span class="t-num">0</span>);
-<span class="t-kw">for</span> (<span class="t-kw">const</span> p <span class="t-kw">of</span> [<span class="t-num">25</span>, <span class="t-num">50</span>, <span class="t-num">75</span>, <span class="t-num">100</span>]) { <span class="t-kw">await</span> <span class="t-fn">wait</span>(<span class="t-num">500</span>); loader.<span class="t-fn">setProgress</span>(p); }
-</code></pre><textarea spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off" rows="2" aria-label="Code modifiable de l'exemple">const loader = new LithaLoader({ reveal: &quot;flood&quot;, autoClose: 900 }).start(0);
-for (const p of [25, 50, 75, 100]) { await wait(500); loader.setProgress(p); }</textarea></div><div class="run-bar"><button type="button" class="try run">Tester ce code</button><output class="run-out" aria-live="polite"></output></div></div>
+<div class="code play"><div class="code-bar"><span>JavaScript · modifiable</span><span class="acts"><button type="button" class="reset" hidden>Rétablir</button><button type="button" class="copy">Copier</button></span></div><pre class="ed"><code class="ce" contenteditable="plaintext-only" spellcheck="false" autocapitalize="off" role="textbox" aria-multiline="true" aria-label="Code modifiable de l'exemple" data-src="const loader = new LithaLoader({ reveal: &quot;flood&quot;, autoClose: 900 }).start(0);
+for (const p of [25, 50, 75, 100]) { await wait(500); loader.setProgress(p); }"><span class="t-kw">const</span> loader = <span class="t-kw">new</span> <span class="t-type">LithaLoader</span>({ reveal: <span class="t-str">&quot;flood&quot;</span>, autoClose: <span class="t-num">900</span> }).<span class="t-fn">start</span>(<span class="t-num">0</span>);
+<span class="t-kw">for</span> (<span class="t-kw">const</span> p <span class="t-kw">of</span> [<span class="t-num">25</span>, <span class="t-num">50</span>, <span class="t-num">75</span>, <span class="t-num">100</span>]) { <span class="t-kw">await</span> <span class="t-fn">wait</span>(<span class="t-num">500</span>); loader.<span class="t-fn">setProgress</span>(p); }</code></pre><div class="run-bar"><button type="button" class="try run">Tester ce code</button><output class="run-out" aria-live="polite"></output></div></div>
 <h3>Le compteur d'empreinte</h3>
 <p>Sous le verre, le loader affiche les données reçues et le CO₂ estimé, par exemple « 1,9 Mo reçus · ≈ 0,28 g CO₂e ». Les octets sont mesurés par <code>fetch()</code>, par <code>page()</code>, ou ajoutés avec <code>addBytes()</code>. Rien ne s'affiche tant qu'aucun octet n'est mesuré.</p>
 <p>Le calcul suit le <a href="https://sustainablewebdesign.org/estimating-digital-emissions/">Sustainable Web Design Model v4</a> : 0,3 kWh par Go transféré × 494 g CO₂e par kWh (moyenne mondiale), soit environ 0,15 g par Mo.</p>
-<div class="code play"><div class="code-bar"><span>JavaScript · modifiable</span><span class="acts"><button type="button" class="reset" hidden>Rétablir</button><button type="button" class="copy">Copier</button></span></div><div class="ed"><pre aria-hidden="true"><code><span class="t-kw">const</span> loader = <span class="t-kw">new</span> <span class="t-type">LithaLoader</span>().<span class="t-fn">start</span>(<span class="t-num">0</span>);
-loader.<span class="t-fn">addBytes</span>(<span class="t-num">2400000</span>);                <span class="t-com">// octets d&#x27;un chargement que le loader ne voit pas</span>
-loader.<span class="t-fn">setProgress</span>(<span class="t-num">100</span>);
-console.<span class="t-fn">log</span>(loader.footprint);           <span class="t-com">// { bytes, co2 } : co2 en grammes</span>
-console.<span class="t-fn">log</span>(<span class="t-type">LithaLoader</span>.<span class="t-fn">co2FromBytes</span>(<span class="t-num">1e6</span>)); <span class="t-com">// ≈ 0.148 g pour 1 Mo</span>
-<span class="t-com">// new LithaLoader({ eco: false }) masque le compteur</span>
-</code></pre><textarea spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off" rows="6" aria-label="Code modifiable de l'exemple">const loader = new LithaLoader().start(0);
+<div class="code play"><div class="code-bar"><span>JavaScript · modifiable</span><span class="acts"><button type="button" class="reset" hidden>Rétablir</button><button type="button" class="copy">Copier</button></span></div><pre class="ed"><code class="ce" contenteditable="plaintext-only" spellcheck="false" autocapitalize="off" role="textbox" aria-multiline="true" aria-label="Code modifiable de l'exemple" data-src="const loader = new LithaLoader().start(0);
 loader.addBytes(2400000);                // octets d&#x27;un chargement que le loader ne voit pas
 loader.setProgress(100);
 console.log(loader.footprint);           // { bytes, co2 } : co2 en grammes
 console.log(LithaLoader.co2FromBytes(1e6)); // ≈ 0.148 g pour 1 Mo
-// new LithaLoader({ eco: false }) masque le compteur</textarea></div><div class="run-bar"><button type="button" class="try run">Tester ce code</button><output class="run-out" aria-live="polite"></output></div></div>
+// new LithaLoader({ eco: false }) masque le compteur"><span class="t-kw">const</span> loader = <span class="t-kw">new</span> <span class="t-type">LithaLoader</span>().<span class="t-fn">start</span>(<span class="t-num">0</span>);
+loader.<span class="t-fn">addBytes</span>(<span class="t-num">2400000</span>);                <span class="t-com">// octets d&#x27;un chargement que le loader ne voit pas</span>
+loader.<span class="t-fn">setProgress</span>(<span class="t-num">100</span>);
+console.<span class="t-fn">log</span>(loader.footprint);           <span class="t-com">// { bytes, co2 } : co2 en grammes</span>
+console.<span class="t-fn">log</span>(<span class="t-type">LithaLoader</span>.<span class="t-fn">co2FromBytes</span>(<span class="t-num">1e6</span>)); <span class="t-com">// ≈ 0.148 g pour 1 Mo</span>
+<span class="t-com">// new LithaLoader({ eco: false }) masque le compteur</span></code></pre><div class="run-bar"><button type="button" class="try run">Tester ce code</button><output class="run-out" aria-live="polite"></output></div></div>
 </section><section id="machines" aria-labelledby="machines-t"><h2 id="machines-t">Machines et boissons</h2>
 <p>Quatorze machines, toutes avec les mêmes animations. Cliquez sur une machine pour la voir préparer un café.</p>
 <div class="gallery" id="gallery"></div>
@@ -208,16 +198,7 @@ console.log(LithaLoader.co2FromBytes(1e6)); // ≈ 0.148 g pour 1 Mo
 </div>
 </section><section id="personnaliser" aria-labelledby="personnaliser-t"><h2 id="personnaliser-t">Couleurs, textes et son</h2>
 <p>Par défaut, le loader reprend les couleurs de Litha Espresso. Chaque couleur se change avec <code>theme</code>.</p>
-<div class="code play"><div class="code-bar"><span>JavaScript · modifiable</span><span class="acts"><button type="button" class="reset" hidden>Rétablir</button><button type="button" class="copy">Copier</button></span></div><div class="ed"><pre aria-hidden="true"><code><span class="t-kw">const</span> loader = <span class="t-kw">new</span> <span class="t-type">LithaLoader</span>({
-  theme: { body: <span class="t-str">&quot;<span class="t-color" style="--c:#23395b" data-color="#23395b">#23395b</span>&quot;</span>, accent: <span class="t-str">&quot;<span class="t-color" style="--c:#ad5f2b" data-color="#ad5f2b">#ad5f2b</span>&quot;</span>, glow: <span class="t-str">&quot;<span class="t-color" style="--c:#d9a441" data-color="#d9a441">#d9a441</span>&quot;</span>, card: <span class="t-str">&quot;<span class="t-color" style="--c:#fffaf3" data-color="#fffaf3">#fffaf3</span>&quot;</span> },
-  title: <span class="t-str">&quot;On prépare votre commande&quot;</span>,
-  readyText: <span class="t-str">&quot;C&#x27;est prêt !&quot;</span>,
-  tips: [<span class="t-str">&quot;Astuce : la commande arrive en 24 h.&quot;</span>, <span class="t-str">&quot;Merci de votre patience.&quot;</span>],
-  lang: <span class="t-str">&quot;fr&quot;</span>,          <span class="t-com">// &quot;en&quot; : textes en anglais</span>
-  sound: <span class="t-kw">false</span>,        <span class="t-com">// true : ambiance sonore</span>
-}).<span class="t-fn">start</span>(<span class="t-num">0</span>);
-<span class="t-kw">for</span> (<span class="t-kw">const</span> p <span class="t-kw">of</span> [<span class="t-num">30</span>, <span class="t-num">60</span>, <span class="t-num">100</span>]) { <span class="t-kw">await</span> <span class="t-fn">wait</span>(<span class="t-num">900</span>); loader.<span class="t-fn">setProgress</span>(p); }
-</code></pre><textarea spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off" rows="9" aria-label="Code modifiable de l'exemple">const loader = new LithaLoader({
+<div class="code play"><div class="code-bar"><span>JavaScript · modifiable</span><span class="acts"><button type="button" class="reset" hidden>Rétablir</button><button type="button" class="copy">Copier</button></span></div><pre class="ed"><code class="ce" contenteditable="plaintext-only" spellcheck="false" autocapitalize="off" role="textbox" aria-multiline="true" aria-label="Code modifiable de l'exemple" data-src="const loader = new LithaLoader({
   theme: { body: &quot;#23395b&quot;, accent: &quot;#ad5f2b&quot;, glow: &quot;#d9a441&quot;, card: &quot;#fffaf3&quot; },
   title: &quot;On prépare votre commande&quot;,
   readyText: &quot;C&#x27;est prêt !&quot;,
@@ -225,7 +206,15 @@ console.log(LithaLoader.co2FromBytes(1e6)); // ≈ 0.148 g pour 1 Mo
   lang: &quot;fr&quot;,          // &quot;en&quot; : textes en anglais
   sound: false,        // true : ambiance sonore
 }).start(0);
-for (const p of [30, 60, 100]) { await wait(900); loader.setProgress(p); }</textarea></div><div class="run-bar"><button type="button" class="try run">Tester ce code</button><output class="run-out" aria-live="polite"></output></div></div>
+for (const p of [30, 60, 100]) { await wait(900); loader.setProgress(p); }"><span class="t-kw">const</span> loader = <span class="t-kw">new</span> <span class="t-type">LithaLoader</span>({
+  theme: { body: <span class="t-sw" style="--c:#23395b" data-color="#23395b"></span><span class="t-str">&quot;#23395b&quot;</span>, accent: <span class="t-sw" style="--c:#ad5f2b" data-color="#ad5f2b"></span><span class="t-str">&quot;#ad5f2b&quot;</span>, glow: <span class="t-sw" style="--c:#d9a441" data-color="#d9a441"></span><span class="t-str">&quot;#d9a441&quot;</span>, card: <span class="t-sw" style="--c:#fffaf3" data-color="#fffaf3"></span><span class="t-str">&quot;#fffaf3&quot;</span> },
+  title: <span class="t-str">&quot;On prépare votre commande&quot;</span>,
+  readyText: <span class="t-str">&quot;C&#x27;est prêt !&quot;</span>,
+  tips: [<span class="t-str">&quot;Astuce : la commande arrive en 24 h.&quot;</span>, <span class="t-str">&quot;Merci de votre patience.&quot;</span>],
+  lang: <span class="t-str">&quot;fr&quot;</span>,          <span class="t-com">// &quot;en&quot; : textes en anglais</span>
+  sound: <span class="t-kw">false</span>,        <span class="t-com">// true : ambiance sonore</span>
+}).<span class="t-fn">start</span>(<span class="t-num">0</span>);
+<span class="t-kw">for</span> (<span class="t-kw">const</span> p <span class="t-kw">of</span> [<span class="t-num">30</span>, <span class="t-num">60</span>, <span class="t-num">100</span>]) { <span class="t-kw">await</span> <span class="t-fn">wait</span>(<span class="t-num">900</span>); loader.<span class="t-fn">setProgress</span>(p); }</code></pre><div class="run-bar"><button type="button" class="try run">Tester ce code</button><output class="run-out" aria-live="polite"></output></div></div>
 <div class="tbl"><table><thead><tr><th scope="col">Clé de theme</th><th scope="col">Partie colorée</th></tr></thead><tbody><tr><td><code>body</code></td><td>Corps de la machine</td></tr><tr><td><code>accent</code></td><td>Boutons, jauge, liens</td></tr><tr><td><code>glow</code></td><td>Écran et voyant</td></tr><tr><td><code>coffee</code>, <code>crema</code></td><td>Café et crema</td></tr><tr><td><code>foam</code>, <code>milk</code></td><td>Mousse et lait</td></tr><tr><td><code>card</code>, <code>ink</code></td><td>Fond et texte de la fenêtre</td></tr></tbody></table></div>
 <p>Les couleurs sont aussi des variables CSS (<code>--litha-body</code>, <code>--litha-accent</code>…), modifiables depuis votre feuille de style. <code>loader.set({...})</code> change les options pendant l'utilisation, sans perdre la progression.</p>
 </section><section id="frameworks" aria-labelledby="frameworks-t"><h2 id="frameworks-t">React, Vue, Angular, Web Component</h2>
@@ -283,23 +272,22 @@ for (const p of [30, 60, 100]) { await wait(900); loader.setProgress(p); }</text
 <div class="code"><div class="code-bar"><span>HTML</span><button type="button" class="copy">Copier</button></div><pre><code><span class="t-tag">&lt;litha-coffee-loader</span> <span class="t-attr">open</span> <span class="t-attr">progress</span>=<span class="t-str">&quot;40&quot;</span> <span class="t-attr">drink</span>=<span class="t-str">&quot;latte&quot;</span> <span class="t-attr">machine</span>=<span class="t-str">&quot;vintage&quot;</span>
                      <span class="t-attr">auto-close</span>=<span class="t-str">&quot;800&quot;</span> <span class="t-attr">sound</span>=<span class="t-str">&quot;false&quot;</span><span class="t-tag">&gt;</span><span class="t-tag">&lt;/litha-coffee-loader</span><span class="t-tag">&gt;</span></code></pre></div>
 <p>Toutes les options sont des attributs avec des tirets (<code>auto-close</code>, <code>show-percent</code>, <code>ready-text</code>, <code>reveal</code>, <code>eco</code>, <code>inline</code>…), suivis en direct. Pour un attribut oui/non, <code>=&quot;false&quot;</code> vaut « non » : <code>sound=&quot;false&quot;</code> coupe le son.</p>
-<div class="code play"><div class="code-bar"><span>JavaScript · modifiable</span><span class="acts"><button type="button" class="reset" hidden>Rétablir</button><button type="button" class="copy">Copier</button></span></div><div class="ed"><pre aria-hidden="true"><code><span class="t-fn">defineElement</span>();
-<span class="t-kw">const</span> el = document.<span class="t-fn">createElement</span>(<span class="t-str">&quot;litha-coffee-loader&quot;</span>);
-document.body.<span class="t-fn">append</span>(el);
-el.drink = <span class="t-str">&quot;cappuccino&quot;</span>;   <span class="t-com">// propriétés JavaScript</span>
-el.<span class="t-fn">start</span>(<span class="t-num">0</span>);
-el.<span class="t-fn">setProgress</span>(<span class="t-num">60</span>);        <span class="t-com">// méthodes du loader sur l&#x27;élément</span>
-<span class="t-kw">await</span> <span class="t-fn">wait</span>(<span class="t-num">1500</span>);
-el.<span class="t-fn">done</span>();
-</code></pre><textarea spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off" rows="8" aria-label="Code modifiable de l'exemple">defineElement();
+<div class="code play"><div class="code-bar"><span>JavaScript · modifiable</span><span class="acts"><button type="button" class="reset" hidden>Rétablir</button><button type="button" class="copy">Copier</button></span></div><pre class="ed"><code class="ce" contenteditable="plaintext-only" spellcheck="false" autocapitalize="off" role="textbox" aria-multiline="true" aria-label="Code modifiable de l'exemple" data-src="defineElement();
 const el = document.createElement(&quot;litha-coffee-loader&quot;);
 document.body.append(el);
 el.drink = &quot;cappuccino&quot;;   // propriétés JavaScript
 el.start(0);
 el.setProgress(60);        // méthodes du loader sur l&#x27;élément
 await wait(1500);
-el.done();</textarea></div><div class="run-bar"><button type="button" class="try run">Tester ce code</button><output class="run-out" aria-live="polite"></output></div></div>
-<div class="code"><div class="code-bar"><span>CSS</span><button type="button" class="copy">Copier</button></div><pre><code><span class="t-tag">litha-coffee-loader </span>{ <span class="t-prop">--litha-accent</span>: <span class="t-num"><span class="t-color" style="--c:#ad5f2b" data-color="#ad5f2b">#ad5f2b</span></span>; <span class="t-prop">--litha-body</span>: <span class="t-num"><span class="t-color" style="--c:#23395b" data-color="#23395b">#23395b</span></span>; }</code></pre></div>
+el.done();"><span class="t-fn">defineElement</span>();
+<span class="t-kw">const</span> el = document.<span class="t-fn">createElement</span>(<span class="t-str">&quot;litha-coffee-loader&quot;</span>);
+document.body.<span class="t-fn">append</span>(el);
+el.drink = <span class="t-str">&quot;cappuccino&quot;</span>;   <span class="t-com">// propriétés JavaScript</span>
+el.<span class="t-fn">start</span>(<span class="t-num">0</span>);
+el.<span class="t-fn">setProgress</span>(<span class="t-num">60</span>);        <span class="t-com">// méthodes du loader sur l&#x27;élément</span>
+<span class="t-kw">await</span> <span class="t-fn">wait</span>(<span class="t-num">1500</span>);
+el.<span class="t-fn">done</span>();</code></pre><div class="run-bar"><button type="button" class="try run">Tester ce code</button><output class="run-out" aria-live="polite"></output></div></div>
+<div class="code"><div class="code-bar"><span>CSS</span><button type="button" class="copy">Copier</button></div><pre><code><span class="t-tag">litha-coffee-loader </span>{ <span class="t-prop">--litha-accent</span>: <span class="t-sw" style="--c:#ad5f2b" data-color="#ad5f2b"></span><span class="t-num">#ad5f2b</span>; <span class="t-prop">--litha-body</span>: <span class="t-sw" style="--c:#23395b" data-color="#23395b"></span><span class="t-num">#23395b</span>; }</code></pre></div>
 <p>Événements : <code>litha-done</code>, <code>litha-error</code>, <code>litha-close</code>, <code>litha-sugar</code>. En TypeScript, l'élément et ses événements sont typés.</p>
 </div>
 </section><section id="options" aria-labelledby="options-t"><h2 id="options-t">Toutes les options</h2><div class="tbl"><table><thead><tr><th scope="col">Option</th><th scope="col">Par défaut</th><th scope="col">Rôle</th></tr></thead><tbody><tr><td><code>drink</code></td><td><code>&quot;espresso&quot;</code></td><td>Boisson : espresso, lungo, cappuccino, latte</td></tr><tr><td><code>machine</code></td><td><code>&quot;classique&quot;</code></td><td>Une des 14 machines</td></tr><tr><td><code>lang</code></td><td><code>&quot;fr&quot;</code></td><td>Langue des textes : fr ou en</td></tr><tr><td><code>title</code></td><td>« Votre café se prépare »</td><td>Titre pendant la préparation</td></tr><tr><td><code>readyText</code></td><td>« Votre café est prêt ! »</td><td>Titre à la fin</td></tr><tr><td><code>errorText</code></td><td>« Oups, la machine s'est grippée »</td><td>Titre en cas d'échec</td></tr><tr><td><code>steps</code></td><td>mouture, tassage…</td><td>Messages selon le pourcentage : <code>[[0, &quot;Mouture&quot;], [40, &quot;Extraction&quot;]]</code></td></tr><tr><td><code>tips</code></td><td>anecdotes Litha</td><td>Phrases qui défilent, ou <code>false</code></td></tr><tr><td><code>humor</code></td><td><code>true</code></td><td>Ajoute des messages humoristiques</td></tr><tr><td><code>beans</code></td><td><code>true</code></td><td>Grains qui tombent dans la machine</td></tr><tr><td><code>codeScreen</code></td><td><code>true</code></td><td>Commandes de développeur sur l'écran</td></tr><tr><td><code>sugar</code></td><td><code>true</code></td><td>Easter egg : clic sur la machine ou touche S</td></tr><tr><td><code>sound</code></td><td><code>false</code></td><td>Ambiance sonore</td></tr><tr><td><code>soundToggle</code></td><td><code>true</code></td><td>Bouton pour couper ou activer le son</td></tr><tr><td><code>showPercent</code></td><td><code>true</code></td><td>Afficher le pourcentage</td></tr><tr><td><code>tipInterval</code></td><td><code>4000</code></td><td>Durée d'une anecdote, en ms</td></tr><tr><td><code>closable</code></td><td><code>&quot;done&quot;</code></td><td>Quand fermer : <code>true</code>, <code>false</code> ou à la fin</td></tr><tr><td><code>autoClose</code></td><td><code>false</code></td><td>Fermeture automatique après la fin, en ms</td></tr><tr><td><code>reveal</code></td><td><code>&quot;fade&quot;</code></td><td>Fin : <code>&quot;fade&quot;</code> ou <code>&quot;flood&quot;</code> (la vague)</td></tr><tr><td><code>eco</code></td><td><code>true</code></td><td>Compteur de données et de CO₂</td></tr><tr><td><code>inline</code></td><td><code>false</code></td><td>Machine dans la page plutôt qu'en fenêtre</td></tr><tr><td><code>container</code></td><td><code>document.body</code></td><td>Élément où insérer le loader</td></tr><tr><td><code>theme</code></td><td>couleurs Litha</td><td>Voir « Couleurs, textes et son »</td></tr><tr><td><code>onDone</code>, <code>onError</code>, <code>onClose</code>, <code>onSugar</code></td><td>—</td><td>Fonctions appelées à chaque événement</td></tr></tbody></table></div><p>Une valeur inconnue (par exemple <code>drink: &quot;mocha&quot;</code>) affiche un avertissement dans la console avec les valeurs possibles, puis la valeur par défaut est utilisée.</p></section><section id="methodes" aria-labelledby="methodes-t"><h2 id="methodes-t">Toutes les méthodes</h2><div class="tbl"><table><thead><tr><th scope="col">Méthode</th><th scope="col">Rôle</th></tr></thead><tbody><tr><td><code>show()</code></td><td>Ouvre la fenêtre, verre vide</td></tr><tr><td><code>start(progress?)</code></td><td>Ouvre ; sans argument, durée inconnue</td></tr><tr><td><code>setProgress(n)</code></td><td>Fait monter le café (0 à 100, ne redescend jamais)</td></tr><tr><td><code>done()</code></td><td>Café prêt</td></tr><tr><td><code>fail(message?)</code></td><td>Termine en erreur, fenêtre fermable</td></tr><tr><td><code>hide()</code> / <code>stop()</code></td><td>Ferme et rend le focus</td></tr><tr><td><code>destroy()</code></td><td>Ferme et libère la mémoire</td></tr><tr><td><code>simulate(ms)</code></td><td>Progression automatique pour une durée estimée</td></tr><tr><td><code>track(promesse, ms?)</code></td><td>Suit une ou plusieurs promesses</td></tr><tr><td><code>fetch(url, init?)</code></td><td>fetch avec progression réelle</td></tr><tr><td><code>set(options)</code></td><td>Change les options pendant l'utilisation</td></tr><tr><td><code>setSound(on)</code></td><td>Active ou coupe le son</td></tr><tr><td><code>addSugar()</code></td><td>Ajoute un sucre</td></tr><tr><td><code>addBytes(n)</code></td><td>Ajoute des octets au compteur d'empreinte</td></tr><tr><td><code>footprint</code></td><td>Propriété : octets mesurés et CO₂ estimé</td></tr><tr><td><code>LithaLoader.page(options?)</code></td><td>Machine pendant le chargement de la page</td></tr><tr><td><code>machinePreview(machine, theme?)</code></td><td>Dessin SVG d'une machine, pour un aperçu</td></tr></tbody></table></div></section><section id="accessibilite" aria-labelledby="accessibilite-t"><h2 id="accessibilite-t">Accessibilité</h2>
@@ -336,7 +324,7 @@ el.done();</textarea></div><div class="run-bar"><button type="button" class="try
 </div>
 <script>
 (() => {
-  // même coloration que celle produite à la génération de la page (tools : hl.py)
+  // coloration identique à celle produite à la génération de la page (hl.py)
   const KW = "import|from|export|default|const|let|var|function|return|async|await|new|if|else|for|of|in|class|extends|true|false|null|undefined|this|typeof|try|catch|throw";
   const RX = new RegExp([
     String.raw`(?<com>\/\/[^\n]*|\/\*[\s\S]*?\*\/)`,
@@ -347,22 +335,58 @@ el.done();</textarea></div><div class="run-bar"><button type="button" class="try
     String.raw`(?<fn>\b[a-zA-Z_$][\w$]*(?=\s*\())`,
   ].join("|"), "g");
   const HEX = /#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3,4})\b/g;
+  const WHOLE = /^(["'`]?)(#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3,4}))\1$/;
   const esc = (t) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  let nth = 0; // numéro de la couleur dans le code, pour savoir laquelle le sélecteur modifie
+  const sw = (c) => '<span class="t-sw" contenteditable="false" role="button" aria-label="Choisir la couleur ' + c + '" title="Choisir une couleur" style="--c:' + c + '" data-n="' + (nth++) + '"></span>';
   function hl(src) {
-    let out = "", i = 0;
+    let out = "", i = 0; nth = 0;
     for (const m of src.matchAll(RX)) {
       const k = Object.keys(m.groups).find((g) => m.groups[g] !== undefined);
-      let t = esc(m[0]);
-      if (k === "str" || k === "num") t = t.replace(HEX, (c) => '<span class="t-color" style="--c:' + c + '" data-color="' + c + '">' + c + "</span>");
-      out += esc(src.slice(i, m.index)) + '<span class="t-' + k + '">' + t + "</span>";
+      let tok = '<span class="t-' + k + '">' + esc(m[0]) + "</span>";
+      if (k === "str" || k === "num") {
+        const w = m[0].match(WHOLE);
+        tok = w ? sw(w[2]) + tok : '<span class="t-' + k + '">' + esc(m[0]).replace(HEX, (c) => sw(c) + c) + "</span>";
+      }
+      out += esc(src.slice(i, m.index)) + tok;
       i = m.index + m[0].length;
     }
     return out + esc(src.slice(i));
   }
 
+  // position du curseur, en caractères depuis le début du code (les carrés de couleur ne comptent pas)
+  function caret(el) {
+    const s = getSelection();
+    if (!s.rangeCount || !el.contains(s.anchorNode)) return null;
+    const r = s.getRangeAt(0).cloneRange();
+    r.selectNodeContents(el); r.setEnd(s.focusNode, s.focusOffset);
+    return r.toString().length;
+  }
+  function placeCaret(el, n) {
+    const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    let node, left = n;
+    while ((node = w.nextNode())) {
+      if (left <= node.length) { const r = document.createRange(); r.setStart(node, left); r.collapse(true); const s = getSelection(); s.removeAllRanges(); s.addRange(r); return; }
+      left -= node.length;
+    }
+    const r = document.createRange(); r.selectNodeContents(el); r.collapse(false); const s = getSelection(); s.removeAllRanges(); s.addRange(r);
+  }
+
+  // un seul sélecteur de couleur pour toute la page
+  const picker = document.createElement("input");
+  picker.type = "color"; picker.className = "picker"; picker.tabIndex = -1; picker.setAttribute("aria-hidden", "true");
+  document.body.append(picker);
+  let target = null; // { box, n, original }
+  const full = (c) => c.length <= 5 ? "#" + [...c.slice(1, 4)].map((x) => x + x).join("") : c.slice(0, 7);
+  picker.addEventListener("input", () => {
+    if (!target) return;
+    const { box, n } = target;
+    let k = 0;
+    box.setCode(box.getCode().replace(HEX, (c) => (k++ === n ? picker.value + (c.length === 9 ? c.slice(7) : "") : c)));
+  });
+
   const L = window.LithaCoffeeLoader;
   const wait = (ms, v) => new Promise((r) => setTimeout(() => r(v), ms));
-  // outils fournis aux exemples
   const tools = {
     LithaLoader: L, wait, defineElement: L.defineElement,
     chargerDonnees: () => wait(2600, { produits: 12 }),
@@ -371,72 +395,61 @@ el.done();</textarea></div><div class="run-bar"><button type="button" class="try
   const AsyncFunction = (async () => {}).constructor;
   const show = (v) => typeof v === "string" ? v : (() => { try { return JSON.stringify(v); } catch { return String(v); } })();
 
-  // aperçu de couleur : un carré de la couleur, au survol ou quand le curseur est sur un code #rrggbb
-  const tip = document.createElement("div");
-  tip.className = "color-tip"; tip.setAttribute("aria-hidden", "true"); tip.hidden = true;
-  tip.innerHTML = '<span class="sw"></span><span class="hex"></span>';
-  document.body.append(tip);
-  function showTip(color, x, y) {
-    tip.querySelector(".sw").style.background = color;
-    tip.querySelector(".hex").textContent = color;
-    tip.hidden = false;
-    const r = tip.getBoundingClientRect();
-    tip.style.left = Math.min(x + 14, innerWidth - r.width - 8) + "px";
-    tip.style.top = (y + 18 + r.height > innerHeight ? y - r.height - 10 : y + 18) + "px";
-  }
-  const hideTip = () => { tip.hidden = true; };
-  // couleur à une position (ligne, colonne) du texte
-  function colorAt(text, row, col) {
-    const line = text.split("\n")[row];
-    if (line === undefined) return null;
-    for (const m of line.matchAll(HEX)) if (col >= m.index && col <= m.index + m[0].length) return m[0];
-    return null;
-  }
-  // blocs en lecture seule : survol des pastilles
-  document.addEventListener("mouseover", (e) => { const c = e.target.closest && e.target.closest(".code:not(.play) .t-color"); if (c) showTip(c.dataset.color, e.clientX, e.clientY); });
-  document.addEventListener("mouseout", (e) => { if (e.target.closest && e.target.closest(".code:not(.play) .t-color")) hideTip(); });
-  addEventListener("scroll", hideTip, { passive: true });
-
   for (const box of document.querySelectorAll(".code.play")) {
-    const ta = box.querySelector("textarea"), code = box.querySelector(".ed code"), pre = box.querySelector(".ed pre");
-    const out = box.querySelector(".run-out"), reset = box.querySelector(".reset");
-    const original = ta.value;
-    const paint = () => { code.innerHTML = hl(ta.value) + "\n"; reset.hidden = ta.value === original; };
-    ta.addEventListener("input", paint);
-    // géométrie de l'éditeur (police à chasse fixe) pour retrouver le caractère sous la souris ou le curseur
-    const metrics = () => {
-      const cs = getComputedStyle(ta), c = document.createElement("canvas").getContext("2d");
-      c.font = cs.font;
-      return { w: c.measureText("0").width, h: parseFloat(cs.lineHeight), left: parseFloat(cs.paddingLeft), top: parseFloat(cs.paddingTop) };
+    const ed = box.querySelector(".ce"), out = box.querySelector(".run-out"), reset = box.querySelector(".reset");
+    // navigateurs sans « plaintext-only » : édition classique, le texte est relu tel quel
+    if (ed.contentEditable !== "plaintext-only") ed.contentEditable = "true";
+    const original = ed.dataset.src;
+    let code = original, composing = false;
+    const render = (keepCaret) => {
+      const pos = keepCaret ? caret(ed) : null;
+      ed.dataset.pad = code.endsWith("\n") ? "1" : "";
+      ed.innerHTML = hl(code) + (ed.dataset.pad ? "\n" : "");
+      if (pos !== null) placeCaret(ed, pos);
+      reset.hidden = code === original;
     };
-    ta.addEventListener("mousemove", (e) => {
-      const g = metrics(), r = ta.getBoundingClientRect();
-      const row = Math.floor((e.clientY - r.top - g.top + ta.scrollTop) / g.h);
-      const col = Math.floor((e.clientX - r.left - g.left + ta.scrollLeft) / g.w);
-      const c = colorAt(ta.value, row, col);
-      if (c) showTip(c, e.clientX, e.clientY); else hideTip();
+    box.getCode = () => code;
+    box.setCode = (t) => { code = t; render(document.activeElement === ed); };
+    // texte du code (le saut de ligne ajouté pour afficher une dernière ligne vide est retiré)
+    const read = () => { const t = ed.textContent; return ed.dataset.pad && t.endsWith("\n\n") ? t.slice(0, -1) : t; };
+    ed.addEventListener("compositionstart", () => { composing = true; });
+    ed.addEventListener("compositionend", () => { composing = false; code = read(); render(true); });
+    ed.addEventListener("input", () => { if (composing) return; code = read(); render(true); });
+    // Entrée : nouvelle ligne avec la même indentation ; coller : texte brut
+    const insert = (txt) => {
+      const pos = caret(ed); if (pos === null) return;
+      const s = getSelection(), sel = s.toString().length;
+      const start = s.anchorNode && s.isCollapsed ? pos : Math.min(pos, pos - sel);
+      code = code.slice(0, start) + txt + code.slice(start + (s.isCollapsed ? 0 : sel));
+      render(false); placeCaret(ed, start + txt.length); reset.hidden = code === original;
+    };
+    ed.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !e.isComposing) {
+        e.preventDefault();
+        const pos = caret(ed); const line = code.slice(0, pos).split("\n").pop();
+        insert("\n" + line.match(/^\s*/)[0]);
+      }
     });
-    ta.addEventListener("mouseleave", hideTip);
-    const atCaret = () => {
-      if (document.activeElement !== ta) return;
-      const before = ta.value.slice(0, ta.selectionStart).split("\n");
-      const row = before.length - 1, col = before[row].length;
-      const c = colorAt(ta.value, row, col);
-      if (!c) { hideTip(); return; }
-      const g = metrics(), r = ta.getBoundingClientRect();
-      showTip(c, r.left + g.left + col * g.w - ta.scrollLeft, r.top + g.top + row * g.h - ta.scrollTop + g.h / 2);
-    };
-    ta.addEventListener("keyup", atCaret);
-    ta.addEventListener("click", atCaret);
-    ta.addEventListener("blur", hideTip);
-    ta.addEventListener("scroll", () => { pre.scrollLeft = ta.scrollLeft; pre.scrollTop = ta.scrollTop; });
-    paint();
-    reset.addEventListener("click", () => { ta.value = original; paint(); out.textContent = ""; ta.focus(); });
+    ed.addEventListener("paste", (e) => { e.preventDefault(); insert((e.clipboardData || window.clipboardData).getData("text").replace(/\r/g, "")); });
+    // clic sur un carré : ouvre le sélecteur de couleur, et le code suit le choix en direct
+    ed.addEventListener("mousedown", (e) => {
+      const s = e.target.closest(".t-sw"); if (!s) return;
+      e.preventDefault();
+      const n = Number(s.dataset.n), c = [...code.matchAll(HEX)][n][0];
+      target = { box, n };
+      picker.value = full(c);
+      const r = s.getBoundingClientRect();
+      picker.style.left = r.left + "px"; picker.style.top = r.bottom + "px";
+      if (picker.showPicker) { try { picker.showPicker(); return; } catch (err) { /* repli */ } }
+      picker.click();
+    });
+    render(false);
+    reset.addEventListener("click", () => { code = original; render(false); out.textContent = ""; ed.focus(); });
     box.querySelector(".run").addEventListener("click", async () => {
       out.className = "run-out"; out.textContent = "";
       const lines = [];
       const say = (...a) => { lines.push(a.map(show).join(" ")); out.textContent = lines.join("\n"); };
-      const source = ta.value.replace(/^\s*import\s[^\n]*\n?/gm, ""); // LithaLoader est déjà fourni
+      const source = code.replace(/^\s*import\s[^\n]*\n?/gm, ""); // LithaLoader est déjà fourni
       try {
         const run = new AsyncFunction(...Object.keys(tools), "console", source);
         await run(...Object.values(tools), { log: say, info: say, warn: say, error: say });
@@ -483,8 +496,8 @@ el.done();</textarea></div><div class="run-bar"><button type="button" class="try
 
   // copier le code
   $$(".copy").forEach((b) => b.addEventListener("click", async () => {
-    const box = b.closest(".code"), ta = box.querySelector("textarea");
-    const txt = ta ? ta.value : box.querySelector("code").textContent;
+    const box = b.closest(".code");
+    const txt = box.getCode ? box.getCode() : box.querySelector("code").textContent;
     try { await navigator.clipboard.writeText(txt); b.textContent = "Copié"; }
     catch { b.textContent = "Sélectionnez et copiez"; }
     setTimeout(() => (b.textContent = "Copier"), 2000);
