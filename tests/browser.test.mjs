@@ -248,3 +248,62 @@ test("reveal flood + animations réduites : simple fermeture, pas de vague", { s
   assert.equal(await p.locator(".litha-flood").count(), 0);
   assert.equal(await p.locator(".litha-ov").count(), 0);
 });
+
+test("Web Component : sound=\"false\" coupe le son, et tous les attributs sont lus", { skip }, async () => {
+  const p = await page({ reducedMotion: "reduce" });
+  const r = await p.evaluate(() => {
+    LithaCoffeeLoader.defineElement();
+    document.body.insertAdjacentHTML("beforeend", `<litha-coffee-loader id="a" sound="false" auto-close="800" show-percent="false"
+      closable="true" ready-text="Prêt !" error-text="Raté" eco="false" reveal="flood" humor="false" sugar="false" beans="false"
+      code-screen="false" tip-interval="2500" sound-toggle="false"></litha-coffee-loader><litha-coffee-loader id="b" sound></litha-coffee-loader>`);
+    const a = document.getElementById("a").loader.opts, b = document.getElementById("b").loader.opts;
+    return { a: [a.sound, a.autoClose, a.showPercent, a.closable, a.readyText, a.errorText, a.eco, a.reveal, a.humor, a.sugar, a.beans, a.codeScreen, a.tipInterval, a.soundToggle], b: b.sound };
+  });
+  assert.deepEqual(r.a, [false, 800, false, true, "Prêt !", "Raté", false, "flood", false, false, false, false, 2500, false]);
+  assert.equal(r.b, true, "sound sans valeur = activé");
+});
+
+test("Web Component : propriétés JavaScript et méthodes sur l'élément", { skip }, async () => {
+  const p = await page({ reducedMotion: "reduce" });
+  const r = await p.evaluate(() => {
+    LithaCoffeeLoader.defineElement();
+    const el = document.createElement("litha-coffee-loader");
+    document.body.append(el);
+    el.drink = "latte"; el.autoClose = 900; el.sound = false; el.showPercent = false;
+    const attrs = [el.getAttribute("drink"), el.getAttribute("auto-close"), el.getAttribute("sound"), el.drink, el.autoClose, el.showPercent];
+    const opts = [el.loader.opts.drink, el.loader.opts.autoClose, el.loader.opts.showPercent];
+    const same = el.start(0) === el;
+    el.setProgress(40);
+    return { attrs, opts, same, open: el.open, hasDone: typeof el.done, hasFail: typeof el.fail, hasSet: typeof el.set };
+  });
+  assert.deepEqual(r.attrs, ["latte", "900", "false", "latte", 900, false]);
+  assert.deepEqual(r.opts, ["latte", 900, false]);
+  assert.ok(r.same && r.open, "start() renvoie l'élément et pose l'attribut open");
+  assert.deepEqual([r.hasDone, r.hasFail, r.hasSet], ["function", "function", "function"]);
+  await p.evaluate(() => document.querySelector("litha-coffee-loader").done());
+  await p.waitForSelector(".litha-card.litha-done");
+  await p.evaluate(() => document.querySelector("litha-coffee-loader").stop());
+  assert.equal(await p.evaluate(() => document.querySelector("litha-coffee-loader").open), false);
+});
+
+test("Web Component : les couleurs --litha-* posées en CSS sur l'élément sont appliquées", { skip }, async () => {
+  const p = await page({ reducedMotion: "reduce" });
+  const accent = await p.evaluate(() => {
+    LithaCoffeeLoader.defineElement();
+    document.head.insertAdjacentHTML("beforeend", "<style>litha-coffee-loader{--litha-accent:#ff0000;--litha-body:#123456}</style>");
+    document.body.insertAdjacentHTML("beforeend", '<litha-coffee-loader open progress="30"></litha-coffee-loader>');
+    const card = document.querySelector(".litha-card");
+    return [getComputedStyle(card).getPropertyValue("--litha-accent").trim(), getComputedStyle(card).getPropertyValue("--litha-body").trim()];
+  });
+  assert.deepEqual(accent, ["#ff0000", "#123456"]);
+});
+
+test("Web Component : inline affiche la machine dans l'élément", { skip }, async () => {
+  const p = await page({ reducedMotion: "reduce" });
+  const inside = await p.evaluate(() => {
+    LithaCoffeeLoader.defineElement();
+    document.body.insertAdjacentHTML("beforeend", '<litha-coffee-loader inline open progress="50"></litha-coffee-loader>');
+    return !!document.querySelector("litha-coffee-loader .litha-card");
+  });
+  assert.ok(inside);
+});

@@ -1,11 +1,11 @@
 {
   "name": "@hamewi/litha-coffee-loader",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "publishConfig": {
     "access": "public"
   },
   "description": "Un loader en forme de machine à café Litha Espresso : une popup où le café coule pendant le chargement. Zéro dépendance, 14 machines, intégrations React et Vue.",
-  "homepage": "https://medleminemoustapha63-tech.github.io/nuitInfo/",
+  "homepage": "https://litha-coffee-loader-chi.vercel.app/",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/medleminemoustapha63-tech/nuitInfo.git"

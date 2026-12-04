@@ -1366,50 +1366,98 @@ export class LithaLoader {
 }
 
 /* ---------- Web Component : <litha-coffee-loader open progress="40" drink="latte" machine="moka"> ---------- */
-const WC_OPTIONS = ["drink", "machine", "lang", "title", "sound"];
+/* Attributs HTML du Web Component : nom-avec-tirets → option JavaScript, avec son type. */
+const WC_ATTRS = {
+  drink: "str", machine: "str", lang: "str", title: "str", "ready-text": "str", "error-text": "str", reveal: "str",
+  sound: "bool", "sound-toggle": "bool", "show-percent": "bool", sugar: "bool", beans: "bool",
+  "code-screen": "bool", humor: "bool", eco: "bool", inline: "bool",
+  closable: "closable", "auto-close": "num", "tip-interval": "num",
+};
+const THEME_KEYS = ["body", "accent", "glow", "coffee", "crema", "foam", "milk", "card", "ink"];
+const camel = (a) => a.replace(/-(\w)/g, (_, c) => c.toUpperCase());
+/* Lit la valeur d'un attribut. "false" vaut faux : <litha-coffee-loader sound="false"> coupe bien le son. */
+function parseAttr(type, v, def) {
+  if (v === null) return def;
+  if (type === "bool") return v !== "false" && v !== "0";
+  if (type === "num") return v === "false" || v === "" ? false : Number(v);
+  if (type === "closable") return v === "false" ? false : v === "done" ? "done" : true;
+  return v || def;
+}
+const WC_METHODS = ["show", "start", "stop", "hide", "done", "fail", "set", "setProgress", "simulate", "track", "fetch", "addSugar", "addBytes", "setSound"];
+
 export function defineElement(tag = "litha-coffee-loader") {
   if (typeof customElements === "undefined" || customElements.get(tag)) return;
-  customElements.define(
-    tag,
-    class extends HTMLElement {
-      static get observedAttributes() { return ["open", "progress", ...WC_OPTIONS]; }
-      _options() {
-        return {
-          drink: this.getAttribute("drink") || "espresso",
-          machine: this.getAttribute("machine") || "classique",
-          lang: this.getAttribute("lang") || "fr",
-          title: this.getAttribute("title") || null,
-          sound: this.hasAttribute("sound"),
-        };
+  class LithaCoffeeLoaderElement extends HTMLElement {
+    static get observedAttributes() { return ["open", "progress", ...Object.keys(WC_ATTRS)]; }
+    _options() {
+      const o = {};
+      for (const [attr, type] of Object.entries(WC_ATTRS)) {
+        const key = camel(attr);
+        o[key] = parseAttr(type, this.getAttribute(attr), DEFAULTS[key]);
       }
-      connectedCallback() {
-        this.loader = new LithaLoader({
-          ...this._options(),
-          onDone: () => this.dispatchEvent(new CustomEvent("litha-done")),
-          onSugar: (n) => this.dispatchEvent(new CustomEvent("litha-sugar", { detail: n })),
-          onError: () => this.dispatchEvent(new CustomEvent("litha-error")),
-          onClose: () => { this.removeAttribute("open"); this.dispatchEvent(new CustomEvent("litha-close")); },
-        });
-        this._sync("open");
+      // en mode inline, la machine s'affiche dans l'élément lui-même
+      o.container = o.inline ? this : null;
+      // couleurs : variables CSS --litha-* posées sur l'élément (ou héritées d'un parent)
+      if (this.isConnected && typeof getComputedStyle === "function") {
+        const cs = getComputedStyle(this), theme = {};
+        for (const k of THEME_KEYS) { const v = cs.getPropertyValue("--litha-" + k).trim(); if (v) theme[k] = v; }
+        o.theme = theme;
       }
-      attributeChangedCallback(name) { this._sync(name); }
-      _sync(name) {
-        const l = this.loader;
-        if (!l) return;
-        if (WC_OPTIONS.includes(name)) { l.set(this._options()); return; }
-        const open = this.hasAttribute("open");
-        if (!open) { if (l.isOpen) l.hide(); return; }
-        if (!l.isOpen) l.show(); // une réouverture repart d'un verre vide
-        if (this.hasAttribute("progress")) {
-          const v = Number(this.getAttribute("progress"));
-          // une progression qui redescend = un nouveau chargement : on repart de zéro
-          if (v < l.progress && !l.isDone) { l.progress = 0; l.shown = 0; }
-          l.setProgress(v);
-        }
-      }
-      disconnectedCallback() { this.loader && this.loader.destroy(); }
+      return o;
     }
-  );
+    connectedCallback() {
+      if (this.loader) return;
+      this.loader = new LithaLoader({
+        ...this._options(),
+        onDone: () => this.dispatchEvent(new CustomEvent("litha-done")),
+        onSugar: (n) => this.dispatchEvent(new CustomEvent("litha-sugar", { detail: n })),
+        onError: () => this.dispatchEvent(new CustomEvent("litha-error")),
+        onClose: () => { this.removeAttribute("open"); this.dispatchEvent(new CustomEvent("litha-close")); },
+      });
+      this._sync("open");
+    }
+    attributeChangedCallback(name, oldValue, value) { if (oldValue !== value) this._sync(name); }
+    _sync(name) {
+      const l = this.loader;
+      if (!l) return;
+      if (name in WC_ATTRS) { l.set(this._options()); return; }
+      const open = this.hasAttribute("open");
+      if (!open) { if (l.isOpen) l.hide(); return; }
+      if (!l.isOpen) { l.set({ theme: this._options().theme }); l.show(); } // une réouverture repart d'un verre vide
+      if (this.hasAttribute("progress")) {
+        const v = Number(this.getAttribute("progress"));
+        // une progression qui redescend = un nouveau chargement : on repart de zéro
+        if (v < l.progress && !l.isDone) { l.progress = 0; l.shown = 0; }
+        l.setProgress(v);
+      }
+    }
+    disconnectedCallback() { if (this.loader) { this.loader.destroy(); this.loader = null; } }
+    get open() { return this.hasAttribute("open"); }
+    set open(v) { this.toggleAttribute("open", !!v); }
+    get progress() { return this.loader ? this.loader.progress : Number(this.getAttribute("progress")) || 0; }
+    set progress(v) { this.setAttribute("progress", String(v)); }
+  }
+  // une propriété JavaScript par attribut : el.drink = "latte", el.autoClose = 800, el.sound = false
+  for (const [attr, type] of Object.entries(WC_ATTRS)) {
+    const key = camel(attr);
+    if (key === "title" || key === "lang") continue; // déjà des propriétés natives qui reflètent l'attribut
+    Object.defineProperty(LithaCoffeeLoaderElement.prototype, key, {
+      configurable: true,
+      get() { return parseAttr(type, this.getAttribute(attr), DEFAULTS[key]); },
+      set(v) { if (v === null || v === undefined) this.removeAttribute(attr); else this.setAttribute(attr, String(v)); },
+    });
+  }
+  // les méthodes du loader, directement sur l'élément : el.done(), el.fail("…"), el.set({...})
+  for (const m of WC_METHODS) {
+    LithaCoffeeLoaderElement.prototype[m] = function (...args) {
+      if (!this.loader) throw new Error("[litha-coffee-loader] l'élément doit être dans la page avant d'appeler " + m + "()");
+      const r = this.loader[m](...args);
+      if (m === "show" || m === "start") this.toggleAttribute("open", true);
+      if (m === "hide" || m === "stop") this.removeAttribute("open");
+      return r === this.loader ? this : r;
+    };
+  }
+  customElements.define(tag, LithaCoffeeLoaderElement);
 }
 
 export const drinks = Object.keys(DRINKS);

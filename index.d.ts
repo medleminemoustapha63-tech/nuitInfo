@@ -89,7 +89,58 @@ export declare class LithaLoader {
   fetch(url: RequestInfo | URL, init?: RequestInit): Promise<Response>;
 }
 
+/** Élément <litha-coffee-loader> : attributs, propriétés et méthodes du loader. */
+export interface LithaCoffeeLoaderElement extends HTMLElement {
+  open: boolean;
+  progress: number;
+  drink: Drink;
+  machine: Machine;
+  readyText: string | null;
+  errorText: string | null;
+  reveal: "fade" | "flood";
+  sound: boolean;
+  soundToggle: boolean;
+  showPercent: boolean;
+  sugar: boolean;
+  beans: boolean;
+  codeScreen: boolean;
+  humor: boolean;
+  eco: boolean;
+  inline: boolean;
+  closable: boolean | "done";
+  autoClose: false | number;
+  tipInterval: number;
+  /** Le loader JavaScript utilisé par l'élément. */
+  readonly loader: LithaLoader | null;
+  show(): this;
+  start(progress?: number): this;
+  stop(): this;
+  hide(): this;
+  done(): this;
+  fail(message?: string): this;
+  set(options: Partial<LithaOptions>): this;
+  setProgress(value: number): this;
+  simulate(expectedMs?: number): this;
+  addSugar(): number;
+  addBytes(bytes: number): this;
+  setSound(on: boolean): this;
+  track<T>(work: Promise<T>, expectedMs?: number): Promise<T>;
+  fetch(url: RequestInfo | URL, init?: RequestInit): Promise<Response>;
+}
+
 export declare function defineElement(tag?: string): void;
+
+declare global {
+  interface HTMLElementTagNameMap {
+    "litha-coffee-loader": LithaCoffeeLoaderElement;
+  }
+  interface HTMLElementEventMap {
+    "litha-done": CustomEvent<void>;
+    "litha-error": CustomEvent<void>;
+    "litha-close": CustomEvent<void>;
+    "litha-sugar": CustomEvent<number>;
+  }
+}
 export declare const drinks: Drink[];
 export declare const machines: Machine[];
 /** CO₂ estimé (grammes) pour un nombre d'octets, Sustainable Web Design v4. */

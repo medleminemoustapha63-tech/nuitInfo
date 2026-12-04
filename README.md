@@ -6,14 +6,14 @@ Un indicateur de chargement en forme de **machine à café Litha Espresso**. Il 
 
 Défi Litha Espresso Chartres, Nuit de l'Info 2026.
 
-**Démo en ligne :** <https://medleminemoustapha63-tech.github.io/nuitInfo/>
+**Démo en ligne :** <https://litha-coffee-loader-chi.vercel.app/>
 (page d'accueil, vitrine clients, application employé / administrateur et démo technique)
 
 **Code source :** <https://github.com/medleminemoustapha63-tech/nuitInfo>
 
 ## Points forts
 
-- **Zéro dépendance** : un seul fichier de 64 Ko (19 Ko compressé), allégé à la publication.
+- **Zéro dépendance** : un seul fichier de 66 Ko (19 Ko compressé), allégé à la publication.
 - **Performant** : le verre, la jauge et la fenêtre sont animés avec `transform` et `opacity` (GPU) ; seuls de petits détails (filet de café, voyant) animent `stroke-dashoffset` et `fill`. Une seule feuille de style injectée, et toute animation s'arrête quand la fenêtre est fermée.
 - **14 machines à café** au choix, toutes avec les mêmes animations :
   - *espresso* : `classique`, `vintage` (levier), `barista` (machine de bar), `compacte` (capsules), `automatique` (avec broyeur) ;
@@ -32,7 +32,7 @@ Défi Litha Espresso Chartres, Nuit de l'Info 2026.
 - **Ambiance sonore facultative**, **désactivée par défaut** : bruit d'extraction et « ding » final, synthétisés en Web Audio (aucun fichier audio). Bouton 🔇/🔊 dans la fenêtre.
 - **Le café révèle le site** (`reveal: "flood"`) : à la fin, le café déborde, recouvre l'écran, puis se retire et découvre la page. Animé uniquement avec `transform` ; simple fondu si l'utilisateur demande moins d'animations. Activé par défaut avec `LithaLoader.page()`.
 - **Compteur d'empreinte écologique** (`eco`, activé par défaut) : sous le verre, « 2,4 Mo reçus · ≈ 0,36 g CO₂e ». Les octets sont **mesurés** (flux de `fetch()`, Resource Timing pendant `page()`, ou `addBytes()`), puis convertis avec le [Sustainable Web Design Model v4](https://sustainablewebdesign.org/estimating-digital-emissions/) : 0,3 kWh par Go (0,194 opérationnel + 0,106 intrinsèque) × 494 g CO₂e par kWh (moyenne mondiale), soit ≈ 0,15 g par Mo. Rien ne s'affiche tant qu'aucun octet n'est mesuré : le chiffre n'est jamais inventé.
-- **Testé automatiquement** : 26 tests, sous Node.js et dans un vrai navigateur (Playwright), y compris avec la vraie bibliothèque React.
+- **Testé automatiquement** : 30 tests, sous Node.js et dans un vrai navigateur (Playwright), y compris avec la vraie bibliothèque React.
 - **Accessible** : `role="dialog"`, `role="progressbar"`, annonces `aria-live`, focus gardé dans la fenêtre, Échap pour fermer, respect de `prefers-reduced-motion`.
 - **Aux couleurs de Litha Espresso** par défaut : le vert du logo `#165C2E` pour la machine et les boutons, l'ocre `#C5831A` pour l'écran, le crème `#FEF6EC` pour la fenêtre, relevés sur [litha-espresso.fr](https://www.litha-espresso.fr/).
 - **Personnalisable** : couleurs, textes, langue (fr / en), fermeture automatique.
@@ -113,10 +113,16 @@ defineElement(); // enregistre <litha-coffee-loader>
 ```
 
 ```html
-<litha-coffee-loader open progress="40" drink="espresso" machine="vintage"></litha-coffee-loader>
+<litha-coffee-loader open progress="40" drink="latte" machine="vintage" auto-close="800" sound="false"></litha-coffee-loader>
 ```
 
-Attributs suivis en direct : `open`, `progress`, `machine`, `drink`, `lang`, `title`, `sound`. Changez `progress` pour faire monter le café ; une réouverture repart d'un verre vide. Événements : `litha-done`, `litha-error`, `litha-close`, `litha-sugar`.
+**Toutes les options sont des attributs**, écrits avec des tirets, et suivis en direct : `drink`, `machine`, `lang`, `title`, `ready-text`, `error-text`, `reveal`, `sound`, `sound-toggle`, `show-percent`, `sugar`, `beans`, `code-screen`, `humor`, `eco`, `inline`, `closable`, `auto-close`, `tip-interval`, plus `open` et `progress`. Pour un attribut oui/non, sa seule présence vaut « oui » et `="false"` vaut « non » (`sound="false"` coupe le son). Une réouverture repart d'un verre vide.
+
+**Propriétés et méthodes JavaScript** sur l'élément : `el.drink = "latte"`, `el.autoClose = 800`, `el.open = true`, `el.progress = 60`, et les méthodes du loader `el.start()`, `el.setProgress(n)`, `el.done()`, `el.fail(msg)`, `el.set({...})`, `el.track(promesse)`, `el.fetch(url)`, `el.stop()`. `el.loader` donne le loader JavaScript utilisé.
+
+**Couleurs en CSS** : `litha-coffee-loader { --litha-accent: #ad5f2b; --litha-body: #23395b; }`. Avec `inline`, la machine s'affiche dans l'élément lui-même.
+
+Événements : `litha-done`, `litha-error`, `litha-close`, `litha-sugar` (avec le nombre de sucres dans `detail`). En TypeScript, `document.querySelector("litha-coffee-loader")` est typé, avec l'autocomplétion des propriétés et des événements.
 
 ### React (intégration officielle)
 
@@ -286,7 +292,7 @@ npm test
 
 ## Mettre la démo en ligne (GitHub Pages)
 
-Poussez le projet sur GitHub, puis **Settings → Pages → Deploy from a branch → main / (root)**. La démo sera à `https://medleminemoustapha63-tech.github.io/nuitInfo/` (page d'accueil, avec un menu vers toutes les pages). Pensez à lancer `npm run build` avant de pousser pour que `dist/` soit à jour.
+La démo est hébergée sur **Vercel** : <https://litha-coffee-loader-chi.vercel.app/> (page d'accueil, avec un menu vers toutes les pages). C'est un site statique : il suffit de déployer le dépôt tel quel, sans commande de build. Pensez à lancer `npm run build` avant de pousser pour que `dist/` soit à jour. GitHub Pages fonctionne aussi (**Settings → Pages → main / (root)**).
 
 ## Publier sur npm
 
