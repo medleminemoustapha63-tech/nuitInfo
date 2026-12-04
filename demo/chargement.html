@@ -7,6 +7,7 @@
 <!-- UNE SEULE LIGNE : la machine s'affiche pendant le chargement de cette page -->
 <script src="../dist/litha-coffee-loader.umd.js" data-litha-page data-machine="automatique" data-drink="cappuccino" data-delay="0" data-min="2500"></script>
 <style>
+.t-com{color:#9aa79f;font-style:italic}.t-kw{color:#8fd6a8}.t-str{color:#e8b866}.t-num{color:#f29e74}.t-fn{color:#9fc7ff}.t-type{color:#d9b8f5}.t-tag{color:#8fd6a8}.t-attr{color:#f29e74}.t-prop{color:#9fc7ff}
 :root{--cream:#fef6ec;--green:#165c2e;--ochre:#c5831a;--ink:#000a0a;--sand:#e8cbae}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--cream);color:var(--ink);font:16px/1.55 Poppins,"Avenir Next","Segoe UI",system-ui,sans-serif}
@@ -43,7 +44,7 @@ figcaption span{font-size:14px;opacity:.75}
     <h1>Le chargement de cette page était une pause café.</h1>
     <p class="lead">Pendant que les 10 photos de cette page se téléchargeaient, la machine Litha s'est affichée toute seule. Sa progression suivait les fichiers réellement reçus, puis le café était prêt quand la page a fini de charger. Sous le verre, le compteur indiquait les données réellement reçues et le CO₂ estimé. À la fin, le café a débordé et s'est retiré pour révéler la page.</p>
     <p class="lead">Côté développeur, il n'y a rien à programmer : une seule ligne dans la page.</p>
-<pre><span class="k">&lt;script</span> src="litha-coffee-loader.umd.js" <span class="k">data-litha-page</span> data-machine="automatique"<span class="k">&gt;&lt;/script&gt;</span></pre>
+<pre><span class="t-tag">&lt;script</span> <span class="t-attr">src</span>=<span class="t-str">&quot;litha-coffee-loader.umd.js&quot;</span> <span class="t-attr">data-litha-page</span> <span class="t-attr">data-machine</span>=<span class="t-str">&quot;automatique&quot;</span><span class="t-tag">&gt;</span><span class="t-tag">&lt;/script</span><span class="t-tag">&gt;</span></pre>
     <button class="btn" type="button" onclick="location.reload()">Recharger la page pour revoir</button>
     <p class="note">Sur cette démo, la machine reste visible au moins 2,5 secondes (data-min="2500"). Sur un vrai site, elle ne s'affiche que si la page met plus de 0,3 seconde à charger.</p>
   </header>

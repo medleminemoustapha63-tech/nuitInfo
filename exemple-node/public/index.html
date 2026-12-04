@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Litha Café – application Node.js</title>
 <style>
+.t-com{color:#9aa79f;font-style:italic}.t-kw{color:#8fd6a8}.t-str{color:#e8b866}.t-num{color:#f29e74}.t-fn{color:#9fc7ff}.t-type{color:#d9b8f5}.t-tag{color:#8fd6a8}.t-attr{color:#f29e74}.t-prop{color:#9fc7ff}
 :root{--kraft:#e6d8c1;--paper:#f7f0e4;--roast:#3a2216;--crema:#c98b4f;--leaf:#46653a;--ink:#2a1910;--line:rgba(42,25,16,.2);--danger:#a3322b;
   --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;--sans:"Avenir Next",Avenir,"Segoe UI",system-ui,sans-serif}
 *{box-sizing:border-box;min-width:0}
@@ -83,10 +84,10 @@ pre{background:var(--roast);color:#f1e3cf;border-radius:14px;padding:16px;overfl
 
   <div class="code">
     <h2>Le code de cette page</h2>
-<pre><code>// le paquet est installé avec : npm install @hamewi/litha-coffee-loader
-const loader = new LithaCoffeeLoader({ machine, drink, autoClose: 800 });
-const res = await loader.fetch("/api/produits");   // le verre suit les octets reçus
-const { produits } = await res.json();</code></pre>
+<pre><code><span class="t-com">// le paquet est installé avec : npm install @hamewi/litha-coffee-loader</span>
+<span class="t-kw">const</span> loader = <span class="t-kw">new</span> <span class="t-type">LithaCoffeeLoader</span>({ machine, drink, autoClose: <span class="t-num">800</span> });
+<span class="t-kw">const</span> res = <span class="t-kw">await</span> loader.<span class="t-fn">fetch</span>(<span class="t-str">&quot;/api/produits&quot;</span>);   <span class="t-com">// le verre suit les octets reçus</span>
+<span class="t-kw">const</span> { produits } = <span class="t-kw">await</span> res.<span class="t-fn">json</span>();</code></pre>
   </div>
 </main>
 

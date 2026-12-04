@@ -6,6 +6,7 @@
 <title>Litha Coffee Loader – la pause café pendant le chargement</title>
 <meta name="description" content="Un indicateur de chargement en forme de machine Litha Espresso : vos utilisateurs patientent le temps d'un café.">
 <style>
+.t-com{color:#9aa79f;font-style:italic}.t-kw{color:#8fd6a8}.t-str{color:#e8b866}.t-num{color:#f29e74}.t-fn{color:#9fc7ff}.t-type{color:#d9b8f5}.t-tag{color:#8fd6a8}.t-attr{color:#f29e74}.t-prop{color:#9fc7ff}
 :root{
   --kraft:#e6d8c1;      /* papier kraft des emballages biosourcés */
   --kraft-2:#dccab0;
@@ -285,14 +286,14 @@ footer p{margin:4px 0;opacity:.8}
       <p class="intro">Fonctionne en JavaScript pur, avec React, Vue, Angular ou en balise HTML.</p>
       <div class="term">
         <div class="bar"><span>Terminal</span><button class="copy" type="button" data-copy="npm install @hamewi/litha-coffee-loader">Copier</button></div>
-        <pre><span class="k">npm</span> install @hamewi/litha-coffee-loader</pre>
+        <pre><span class="t-fn">npm</span> install @hamewi/litha-coffee-loader</pre>
       </div>
       <div class="term" style="margin-top:14px">
         <div class="bar"><span>app.js</span></div>
-<pre><span class="k">import</span> LithaLoader <span class="k">from</span> <span class="s">"@hamewi/litha-coffee-loader"</span>;
+<pre><span class="t-kw">import</span> <span class="t-type">LithaLoader</span> <span class="t-kw">from</span> <span class="t-str">&quot;@hamewi/litha-coffee-loader&quot;</span>;
 
-<span class="c">// suit la requête et remplit le verre au rythme du téléchargement</span>
-<span class="k">const</span> res = <span class="k">await new</span> LithaLoader({ drink: <span class="s">"latte"</span> }).fetch(<span class="s">"/api/produits"</span>);</pre>
+<span class="t-com">// suit la requête et remplit le verre au rythme du téléchargement</span>
+<span class="t-kw">const</span> res = <span class="t-kw">await</span> <span class="t-kw">new</span> <span class="t-type">LithaLoader</span>({ drink: <span class="t-str">&quot;latte&quot;</span> }).<span class="t-fn">fetch</span>(<span class="t-str">&quot;/api/produits&quot;</span>);</pre>
       </div>
     </div>
   </div>

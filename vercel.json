@@ -1,0 +1,5 @@
+{
+  "redirects": [
+    { "source": "/README.md", "destination": "/demo/documentation.html", "permanent": false }
+  ]
+}
